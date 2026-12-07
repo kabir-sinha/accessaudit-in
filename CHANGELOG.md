@@ -6,6 +6,9 @@ named after the study stage they were frozen for; the tool version is in `pyproj
 ## [Unreleased]
 
 ### Added
+- `accessaudit combine` copies named runs from several databases into a new analysis database (sources read-only
+  and unchanged); `diff` refuses an ambiguous default and skips aborted runs; `analyse` needs `--baseline` when
+  several baselines exist; each run's record and the analysis manifest name the request caps in force.
 - Crawl safety: request caps per site (40) and per run (1,000), and a stop switch (a `STOP` file in the run's
   folder, or Ctrl-C) that ends `batch` or the baseline between pages; `--resume` continues the run.
 - Plain-language guidance on every finding: who is affected and how to fix it; terms defined at first use and in a

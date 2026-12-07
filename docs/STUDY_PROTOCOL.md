@@ -286,3 +286,20 @@ run's data) · software versions are locked for both waves (`requirements-lock.t
 - 2026-12-07, crawl safety (no change in method): request caps per site (40) and per run (1,000) and a stop switch
   (a STOP file or Ctrl-C ends a run between pages; `--resume` continues it); wave 1 and the re-run stayed well below
   both (at most 21 requests per site, 427 per run), so none of their results would change.
+- 2026-12-07, wave 2 design (no change in method): wave 2 is one crawl evaluated with rules 1.0 and 1.1 (a paired run,
+  as the 17 Nov re-run was), stored as two runs that name each other. The wave comparison (T7) stays as stated above:
+  wave 1 (rules 1.0) against wave 2 (rules 1.0). A secondary comparison, the 17 Nov re-run (rules 1.1) against wave 2
+  (rules 1.1), is reported separately and labelled as secondary. No comparison in the primary analysis mixes rules
+  versions. Every comparison names its run ids explicitly, and they are recorded in the manifest. Every comparison is
+  made on a combined analysis database built read-only from the source databases (`accessaudit combine`), whose
+  hashes are unchanged.
+- 2026-12-07, template pages in wave 2 (decided before wave 2): the wave-2 batch on 1 Feb 2027 is itself the
+  template-page check: a page that answers 404 or redirects elsewhere is marked moved. Moved pages are found again from
+  the confirmed home page (`find-pages`, robots.txt and ≥ 5 s between requests, logged separately), confirmed by hand
+  and audited in a small separate run within the wave-2 window; a page that cannot be found is left out and listed.
+  Only pages audited in both waves are compared, as above.
+- 2026-12-07, engine freeze until wave 2 is complete: pull request #3 (`accessaudit combine`, the explicit choice of
+  runs in `diff` and `analyse`, the request caps in each run's record) is the last change before the freeze. After it,
+  no change to the crawler, the auditor, the rules, scoring or the analysis until wave 2 has been collected and
+  analysed, except a security fix that affects the crawler. Any such fix is logged here, with the demo audit and the
+  benchmark shown identical before and after.
