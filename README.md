@@ -127,8 +127,8 @@ site and made-up example sites.
 ## Ethics and responsible scanning
 Public pages only. The crawler reads robots.txt first, waits at least 5 seconds between requests to a site, sends
 only GET requests, names the project and a contact in its User-Agent, never logs in, never submits a form and never
-works around bot protection: a page behind it is recorded as excluded. Details and the review process:
-[`docs/ETHICS.md`](docs/ETHICS.md).
+works around bot protection: a page behind it is recorded as excluded. Requests are capped per site and per run, and
+a run can be stopped between pages and resumed. Details and the review process: [`docs/ETHICS.md`](docs/ETHICS.md).
 
 ## Data availability
 Raw scan data, page snapshots, real site names and the pseudonym key are not published. The committed results in

@@ -231,7 +231,12 @@ def audit_page(ctx, url: str, *, throttle: crawler.Throttle, ignore_robots: bool
         if check_pdfs:
             for link in docs_check.pdf_links(page):
                 href = link["href"]
-                if not crawler.same_site(href, page.url) or not crawler.allowed(href, ignore_robots):
+                try:
+                    if not crawler.same_site(href, page.url) or not crawler.allowed(href, ignore_robots):
+                        continue
+                except crawler.CapReached:          # robots.txt of the PDF's host would need a request
+                    result.documents.append({"url": href, "text": link["text"], "ok": False,
+                                             "error": "skipped: request cap"})
                     continue
                 if pdf_cache is not None and href in pdf_cache:   # same PDF linked from many pages
                     facts = pdf_cache[href]
@@ -247,13 +252,20 @@ def audit_page(ctx, url: str, *, throttle: crawler.Throttle, ignore_robots: bool
                     result.documents.append({"url": href, "text": link["text"], "ok": False,
                                              "error": "skipped: time limit"})
                     continue
+                if crawler.requests_left() < 1:
+                    result.documents.append({"url": href, "text": link["text"], "ok": False,
+                                             "error": "skipped: request cap"})
+                    continue
                 pdfs_tried.add(href)
                 throttle.wait(href)
                 body = b""
                 try:
                     head = ctx.request.head(href, timeout=config.NAV_TIMEOUT_MS)
                     size = int(head.headers.get("content-length", "0") or 0)
-                    if size <= config.MAX_PDF_BYTES:   # unknown size (0) is allowed, re-checked below
+                    if size <= config.MAX_PDF_BYTES and crawler.requests_left() < 1:
+                        result.documents.append({"url": href, "text": link["text"], "ok": False,
+                                                 "error": "skipped: request cap"})
+                    elif size <= config.MAX_PDF_BYTES:   # unknown size (0) is allowed, re-checked below
                         throttle.wait(href)
                         r = ctx.request.get(href, timeout=config.NAV_TIMEOUT_MS)
                         if r.ok:
@@ -383,7 +395,9 @@ def _stops_on_block(target: dict) -> bool:
 def audit_site(browser, target: dict, *, out_dir: Path | None = None, ignore_robots: bool = False,
                delay: float = config.MIN_DELAY_SECONDS, verify_fixes: bool = True,
                check_pdfs: bool = True, checks: str = "full", plain_loading: bool = False,
-               snapshot_dir: Path | None = None, progress=None, rules: str | None = None) -> SiteResult:
+               snapshot_dir: Path | None = None, progress=None, rules: str | None = None,
+               request_cap: int | None = crawler.DEFAULT_SITE_REQUEST_CAP, run_requests_left: int | None = None,
+               stop_file: Path | None = None) -> SiteResult:
     """target = {id, name, sector, pages: [urls], journeys: [{url, goal, match}]} (+ subgroup, replaces, retried)
     checks='axe-plain': the baseline - same pages, no journeys (they are an AccessAudit-IN addition).
     snapshot_dir: where to keep internal HTML snapshots of audited pages (E3); None = no snapshots.
@@ -392,8 +406,14 @@ def audit_site(browser, target: dict, *, out_dir: Path | None = None, ignore_rob
     or rate-limit answer nothing more is requested from the site. Pages and journeys not requested are recorded with
     the reason, never left out.
     rules: the rules version, or "paired": one crawl evaluated with rules 1.0 (the returned SiteResult) and the current
-    version (its .paired), so a difference between them can come from the rules alone (R1)."""
+    version (its .paired), so a difference between them can come from the rules alone (R1).
+    Crawl safety: at most request_cap requests to the site and run_requests_left for the run (None = no cap); the
+    items after a cap are recorded as not requested. stop_file: when it exists, the site stops before its next page or
+    journey. The result carries .requests_used and .stopped (why the run must stop, "" if it need not); a site stopped
+    that way is not complete and is not saved by the callers."""
     versions = rule_versions_for(rules)
+    budget = crawler.RequestBudget(request_cap, run_requests_left)
+    run_stop = ""            # the operator's stop or the run's cap: the run ends after this site
     started = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     sites = {v: SiteResult(site_id=target["id"], name=target.get("name", target["id"]),
                            sector=target.get("sector", "unspecified"), started_at=started,
@@ -407,23 +427,49 @@ def audit_site(browser, target: dict, *, out_dir: Path | None = None, ignore_rob
     stop_status, stop_reason = "", ""
     ctx = new_context(browser, inject_axe=not plain_loading)
     shots = (out_dir / "screens" / target["id"]) if out_dir else None
+    def halt() -> str:
+        """Why nothing more may be requested from this site now ("" = go on): the stop switch or a request cap."""
+        nonlocal run_stop
+        if stop_file is not None and Path(stop_file).exists():
+            run_stop = "stopped by the operator"
+            return f"not requested: {run_stop}"
+        if budget.left() < 1:
+            try:
+                budget.take()
+            except crawler.CapReached as e:
+                return capped(e)
+        return ""
+
+    def capped(e: "crawler.CapReached") -> str:
+        nonlocal run_stop
+        if e.scope == "run":
+            run_stop = str(e)
+        return f"not requested: {e}"
+    previous_budget = crawler.use_budget(budget)
     try:
         for i, (url, role) in enumerate(page_entries(target)[: config.MAX_PAGES_PER_SITE]):
             if not stop_reason and time.monotonic() + throttle.pending(url) >= site_end:
                 stop_status = "error"
                 stop_reason = f"not requested: the site time limit ({config.SITE_TIME_LIMIT_S // 60} min) was reached"
-            if stop_reason:
+            if not stop_reason:
+                stop_reason = halt()
+                stop_status = "error" if stop_reason else stop_status
+            results = None
+            if not stop_reason:
+                try:
+                    results = audit_page_versions(
+                        ctx, url, throttle=throttle, ignore_robots=ignore_robots,
+                        shots_dir=shots, verify_fixes=verify_fixes, check_pdfs=check_pdfs,
+                        shot_name=f"p{i:02d}", is_homepage=(i == 0),
+                        pdf_cache=pdf_cache, checks=checks, plain_loading=plain_loading,
+                        snapshot_path=(snapshot_dir / snapshot_name(i, role)) if snapshot_dir else None,
+                        pdfs_tried=pdfs_tried, deadline=min(time.monotonic() + config.PAGE_TIME_LIMIT_S, site_end),
+                        rules=rules)
+                except crawler.CapReached as e:     # robots.txt or the page itself would go past a cap: not requested
+                    stop_status, stop_reason = "error", capped(e)
+            if results is None:
                 results = {v: PageResult(url=url, final_url="", title="", status=stop_status, error=stop_reason)
                            for v in versions}
-            else:
-                results = audit_page_versions(
-                    ctx, url, throttle=throttle, ignore_robots=ignore_robots,
-                    shots_dir=shots, verify_fixes=verify_fixes, check_pdfs=check_pdfs,
-                    shot_name=f"p{i:02d}", is_homepage=(i == 0),
-                    pdf_cache=pdf_cache, checks=checks, plain_loading=plain_loading,
-                    snapshot_path=(snapshot_dir / snapshot_name(i, role)) if snapshot_dir else None,
-                    pdfs_tried=pdfs_tried, deadline=min(time.monotonic() + config.PAGE_TIME_LIMIT_S, site_end),
-                    rules=rules)
             result = results[versions[0]]
             if stop_on_block and result.status == "blocked_by_protection" and not stop_reason:
                 stop_status = "blocked_by_protection"
@@ -440,13 +486,22 @@ def audit_site(browser, target: dict, *, out_dir: Path | None = None, ignore_rob
             url = j["url"]
             if not stop_reason and time.monotonic() + throttle.pending(url) >= site_end:
                 stop_reason = f"not requested: the site time limit ({config.SITE_TIME_LIMIT_S // 60} min) was reached"
+            if not stop_reason:
+                stop_reason = halt()
+            allowed = None
+            if not stop_reason:
+                try:
+                    allowed = crawler.allowed(url, ignore_robots)
+                    if allowed:
+                        throttle.wait(url)
+                except crawler.CapReached as e:     # robots.txt or the journey's page would go past a cap
+                    stop_reason = capped(e)
             if stop_reason:
                 done = {v: JourneyResult(goal=j["goal"], url=url, status="error", reason=stop_reason, tabs_used=0)
                         for v in versions}
-            elif not crawler.allowed(url, ignore_robots):
+            elif not allowed:
                 continue
             else:
-                throttle.wait(url)
                 page = ctx.new_page()
                 try:
                     page.set_default_timeout(max(1.0, (site_end - time.monotonic()) * 1000))
@@ -463,11 +518,14 @@ def audit_site(browser, target: dict, *, out_dir: Path | None = None, ignore_rob
                 progress(k, "journey", url, done[versions[0]].status)
     finally:
         ctx.close()
+        crawler.use_budget(previous_budget)
     finished = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     for s in sites.values():
         s.summary = scoring.site_summary(s.pages, s.journeys)
         s.finished_at = finished
         _redact(s)
+        s.requests_used = budget.used      # not dataclass fields: never stored or reported, read by the run's callers
+        s.stopped = run_stop
     site = sites[versions[0]]
     if len(versions) > 1:
         site.paired = sites[versions[1]]

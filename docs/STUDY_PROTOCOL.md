@@ -283,3 +283,6 @@ run's data) · software versions are locked for both waves (`requirements-lock.t
 - 2026-12-07, locked environment (no change in method): SHA-256 hashes added to every pin in `requirements-lock.txt`;
   no package version changed. Runs after this date record a different `lock_sha256` for this reason only; the
   installed packages are identical.
+- 2026-12-07, crawl safety (no change in method): request caps per site (40) and per run (1,000) and a stop switch
+  (a STOP file or Ctrl-C ends a run between pages; `--resume` continues it); wave 1 and the re-run stayed well below
+  both (at most 21 requests per site, 427 per run), so none of their results would change.

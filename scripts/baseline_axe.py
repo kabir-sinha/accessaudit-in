@@ -8,6 +8,9 @@ axe user. The run is stored in the same database and schema with runs.tool = 'ax
 
     python scripts/baseline_axe.py --demo --db out/compare/results.db     # both tools on the demo site
     python scripts/baseline_axe.py targets/pilot.yaml --db out/pilot/results.db   # real sites: owner only
+
+Crawl safety as in `accessaudit batch`: request caps per site and per run, and a STOP file next to --db (or Ctrl-C)
+ends the run after the current page (exit status 3); --resume continues it.
     accessaudit compare out/compare/results.db
 """
 from __future__ import annotations
@@ -34,7 +37,8 @@ def _all_local(targets: list[dict]) -> bool:
 
 def run_baseline(browser, targets: list[dict], db: Path, delay: float, plain_loading: bool = False,
                  notes: str = "", isolated: bool = False, version: str = "", headless: bool = True,
-                 resume: str | None = None, targets_sha256: str = "") -> str:
+                 resume: str | None = None, targets_sha256: str = "",
+                 control: crawler.RunControl | None = None) -> str:
     """Audit every target with plain axe into a new 'axe-plain' run; return its run id.
     isolated=True: each site in its own child process with its own browser (accessaudit/isolate.py), stopped and
     recorded as "hung: ..." if it runs past the site limit plus the margin, or as "audit process ended: ..." if its
@@ -42,33 +46,62 @@ def run_baseline(browser, targets: list[dict], db: Path, delay: float, plain_loa
     Every page is written to the run ledger as soon as it is done. resume: continue that run instead of starting a
     new one; sites already saved are skipped (a site cut off mid-way starts again), as `batch --resume` does."""
     con = store.connect(db)
+    control = control or crawler.RunControl(Path(db).parent, crawler.DEFAULT_SITE_REQUEST_CAP,
+                                            crawler.DEFAULT_RUN_REQUEST_CAP)
     how = "option B: default loading, top frame only" if plain_loading else "option A: identical loading"
     version = browser.version if browser is not None else version
     if resume:
         run = resume
         done = store.done_sites(con, run)
         store.mark_unfinished(con, run)
+        control.used = store.requests_used(con, run)
         targets = [t for t in targets if t["id"] not in done]
     else:
         run = store.new_run(con, notes=f"Plain axe-core baseline ({how}). {notes}".strip(),
                             browser=f"chromium {version}", tool="axe-plain",
-                            env=run_environment(version) | ({"targets_sha256": targets_sha256} if targets_sha256 else {}))
+                            env=run_environment(version)
+                            | ({"targets_sha256": targets_sha256} if targets_sha256 else {})
+                            | {"request_cap_site": control.site_cap, "request_cap_run": control.run_cap})
     kwargs = dict(delay=delay, checks="axe-plain", plain_loading=plain_loading, verify_fixes=False, check_pdfs=False)
 
     def plain(t):
         def ledger(item, kind, url, status, sid=t["id"]):
             store.ledger_add(con, run, sid, item, kind, url, status)
         if isolated:
-            return isolate.run_site(t, kwargs, headless=headless, on_ledger=ledger)
-        return audit_site(browser, t, progress=ledger, **kwargs)
+            return isolate.run_site(t, kwargs | control.site_kwargs(), headless=headless, on_ledger=ledger)
+        return audit_site(browser, t, progress=ledger, **kwargs, **control.site_kwargs())
+
+    def save(t, site) -> bool:
+        """Count the site's requests and save it; False (not saved, audited again on --resume) if the run must stop."""
+        n = control.count(site)
+        if getattr(site, "stopped", ""):
+            control.stopped = site.stopped
+            store.ledger_add(con, run, t["id"], -1, "site:stopped", "", f"{site.stopped}: not saved, audited again "
+                             "on --resume")
+            return False
+        store.save_site(con, run, site)
+        store.ledger_add(con, run, t["id"], -1, "site:requests", crawler.count_note(site), str(n))
+        return True
     later = []
-    for t in targets:
-        site = plain(t)
-        if robots_5xx(site):        # the site's server answered robots.txt with an error: try once more at the end
-            later.append((t, site))
-        else:
-            store.save_site(con, run, site)
-    for t, first in later:
+    with control.ctrl_c():
+        for t in targets:
+            control.stopped = control.why_stop()
+            if control.stopped:
+                break
+            site = plain(t)
+            if getattr(site, "stopped", ""):
+                save(t, site)
+                break
+            if robots_5xx(site):        # the site's server answered robots.txt with an error: try once more at the end
+                later.append((t, site, control.count(site)))
+            elif not save(t, site):
+                break
+    if control.stopped:      # sites still waiting for their retry are not saved either: --resume audits them again
+        store.ledger_add(con, run, "", -1, "run:stopped", "", f"{control.stopped}: {len(store.done_sites(con, run))} "
+                         f"sites saved, {control.used} requests made")
+        con.close()
+        return run
+    for t, first, n_first in later:
         for i, p in enumerate(first.pages):
             store.ledger_add(con, run, t["id"], i, "page:attempt-1", p.url, f"{p.status}: {p.error}"[:300])
         crawler.clear_cache()       # forget the 5xx answer so robots.txt is read again
@@ -77,7 +110,9 @@ def run_baseline(browser, targets: list[dict], db: Path, delay: float, plain_loa
             store.ledger_add(con, run, t["id"], i, "page:attempt-2", p.url, f"{p.status}: {p.error}"[:300])
             p.notes.append("Baseline: robots.txt answered with a server error on the first attempt; the site was "
                            "retried once at the end of the run (both attempts are in the run ledger).")
+        n = control.count(site)
         store.save_site(con, run, site)
+        store.ledger_add(con, run, t["id"], -1, "site:requests", crawler.count_note(site), str(n_first + n))
     con.close()
     return run
 
@@ -106,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--headed", action="store_true")
     p.add_argument("--resume", action="store_true",
                    help="continue the latest baseline run in --db (same targets file): saved sites are skipped")
+    p.add_argument("--max-requests-per-site", type=int, default=crawler.DEFAULT_SITE_REQUEST_CAP,
+                   help="at most this many requests to one site (default %(default)s)")
+    p.add_argument("--max-requests-per-run", type=int, default=crawler.DEFAULT_RUN_REQUEST_CAP,
+                   help="at most this many requests in the run (default %(default)s); a STOP file next to --db, or "
+                        "Ctrl-C, also stops it after the current page (exit status 3)")
     a = p.parse_args(argv)
     if bool(a.targets) == a.demo:
         print("Give either a targets file or --demo.", file=sys.stderr)
@@ -162,14 +202,26 @@ def main(argv: list[str] | None = None) -> int:
     except crawler.ContactError as e:
         print(e, file=sys.stderr)
         return 2
+    if min(a.max_requests_per_site, a.max_requests_per_run) < 1:
+        print("Request caps must be 1 or more.", file=sys.stderr)
+        return 2
+    control = crawler.RunControl(db.parent, a.max_requests_per_site, a.max_requests_per_run)
+    if control.stop_file.exists():
+        print(f"{control.stop_file} exists and would stop the run: remove it, then start or resume.", file=sys.stderr)
+        return 2
     if config.ISOLATE_SITES:       # each site in its own process (accessaudit/isolate.py)
         base = run_baseline(None, targets, db, delay=a.delay, plain_loading=a.plain_loading, isolated=True,
                             version=isolate.browser_version(headless=not a.headed), headless=not a.headed,
-                            resume=resume, targets_sha256=targets_sha)
+                            resume=resume, targets_sha256=targets_sha, control=control)
     else:
         with open_browser(headless=not a.headed) as b:
             base = run_baseline(b, targets, db, delay=a.delay, plain_loading=a.plain_loading, resume=resume,
-                                targets_sha256=targets_sha)
+                                targets_sha256=targets_sha, control=control)
+    if control.stopped:
+        print(f"Plain axe run {base} stopped ({control.stopped}), {control.used} requests made. To continue: run the "
+              "same command with --resume" + (f" (remove {control.stop_file} first)" if control.stop_file.exists()
+                                              else ""))
+        return 3
     print(f"Plain axe run {base} -> {db}")
     return 0
 

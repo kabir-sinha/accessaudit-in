@@ -296,15 +296,18 @@ def test_batch_records_a_hung_site_as_error_and_resume_does_not_visit_it_again(s
         ("s0", "error", "hung: page 0 (home), no step finished; stopped after 12 s"),
         ("s0", "error", "not requested: the site was stopped after a step hung"),
         ("s1", "ok", ""), ("s1", "ok", "")]
-    assert [r for r in con.execute("SELECT site_id, item, kind, status FROM ledger ORDER BY rowid")] == [
-        ("s0", 0, "page", "error"), ("s1", 0, "page", "ok"), ("s1", 1, "page", "ok")]
+    assert [r for r in con.execute("SELECT site_id, item, kind, url, status FROM ledger ORDER BY rowid")] == [
+        ("s0", 0, "page", base + "spin.html", "error"),
+        ("s0", -1, "site:requests", "upper bound: the process gave no count", "40"),   # the site cap, as a bound
+        ("s1", 0, "page", base + "a.html", "ok"), ("s1", 1, "page", base + "b.html", "ok"),
+        ("s1", -1, "site:requests", "", "3")]                                          # robots.txt and two pages
     assert site_outcome(store.load_site(con, store.latest_run(con), "s0")) == "error"    # T8: failed_error
     con.close()
     seen.clear()
     assert _batch(tmp_path, targets, "--resume") == 0 and seen == []          # both saved: nothing requested again
     con = sqlite3.connect(tmp_path / "out" / "results.db")
     assert con.execute("SELECT COUNT(*) FROM sites").fetchone()[0] == 2
-    assert con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0] == 3
+    assert con.execute("SELECT COUNT(*) FROM ledger").fetchone()[0] == 5
     con.close()
 
 
@@ -351,7 +354,8 @@ def test_baseline_writes_a_ledger_and_resume_continues_the_same_run(site, browse
     assert con.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 1
     assert [r[0] for r in con.execute("SELECT site_id FROM sites ORDER BY rowid")] == ["s1", "s2"]
     assert [r for r in con.execute("SELECT site_id, item, kind, status FROM ledger ORDER BY rowid")] == [
-        ("s1", 0, "page", "ok"), ("s2", 0, "page", "ok")]
+        ("s1", 0, "page", "ok"), ("s1", -1, "site:requests", "2"),        # robots.txt and the page
+        ("s2", 0, "page", "ok"), ("s2", -1, "site:requests", "1")]        # robots.txt already read: the page only
     assert store.run_env(con, run)["targets_sha256"] == "abc"
     con.close()
 
