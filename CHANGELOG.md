@@ -25,6 +25,7 @@ named after the study stage they were frozen for; the tool version is in `pyproj
   only, because the lock file is frozen for the study waves.
 
 ### Changed
+- Repository history restarted; earlier history kept privately.
 - Dashboard run page: one summary line counting violations, audited pages and the sites with an audited page; the
   sites table follows the replacement-sites toggle, so its count matches what is shown.
 - Analysis charts keep their text at 12 px or more at every width, with more space around each figure. Below the

@@ -134,6 +134,7 @@ works around bot protection: a page behind it is recorded as excluded. Details a
 Raw scan data, page snapshots, real site names and the pseudonym key are not published. The committed results in
 [`docs/results/`](docs/results/) are pseudonymised aggregates: no site name, address, run id or local path. What is
 never stored or published, and how this is checked: [`docs/privacy.md`](docs/privacy.md).
+Development history before December 2026 is kept privately; the `code_commit` values in `docs/results` refer to it.
 
 ## Documentation
 All public documents are listed in [`docs/README.md`](docs/README.md). Changes are recorded in
