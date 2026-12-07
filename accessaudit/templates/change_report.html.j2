@@ -101,7 +101,7 @@
       <h3 class="sub">Findings</h3>
       <div class="table-wrap" role="region" aria-label="Changes for {{ s.name }}" tabindex="0">
         <table>
-          <caption>Every finding on pages audited in both waves, with its status.</caption>
+          <caption>Every finding on pages audited in both waves, with its status.{% if r.pseudonymised %} Elements are keyed codes (H-…): the same code in both columns is the same element; the selector itself is not shared.{% endif %}</caption>
           <thead><tr><th scope="col">Page</th><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Status</th><th scope="col">Element before</th><th scope="col">Element after</th></tr></thead>
           <tbody>
           {% for i in s["items"]|sort(attribute="status") %}

@@ -30,6 +30,9 @@ named after the study stage they were frozen for; the tool version is in `pyproj
   only, because the lock file is frozen for the study waves.
 
 ### Changed
+- `accessaudit diff` is pseudonymised by default, as `analyse`: the same key and site pseudonyms, page labels, element
+  selectors as keyed codes (as in the dataset export) and the release scan; `--named` gives a private report with
+  real names. The terminal summary follows the same rule.
 - Repository history restarted; earlier history kept privately.
 - Dashboard run page: one summary line counting violations, audited pages and the sites with an audited page; the
   sites table follows the replacement-sites toggle, so its count matches what is shown.

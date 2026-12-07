@@ -718,7 +718,7 @@ def cmd_combine(a) -> int:
 
 def cmd_diff(a) -> int:
     from . import store
-    from .diff import STATUSES, DiffError, default_pair, diff_runs, render_change_report
+    from .diff import STATUSES, DiffError, default_pair, diff_runs, pseudonymise, render_change_report
     from .validation import write_csv
     try:
         con = store.connect_readonly(Path(a.db))
@@ -743,18 +743,38 @@ def cmd_diff(a) -> int:
     except AnalysisError as e:
         print(e, file=sys.stderr)
         return 2
+    if not a.named:      # pseudonymised by default, as analyse: refuse before any work without the key
+        try:
+            store.pseudonym("check")
+        except RuntimeError:
+            print("Set ACCESSAUDIT_PSEUDONYM_KEY (the change report is pseudonymised by default), or use --named for "
+                  "a private report with real site names.", file=sys.stderr)
+            return 2
     try:
         r = diff_runs(con, *pair)
     except DiffError as e:
         print(e, file=sys.stderr)
         return 2
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "diff.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
-    write_csv(out / "diff.csv", [i for s in r["sites"] for i in s["items"]],
-              ["site_id", "page", "rule_id", "outcome", "impact", "status", "selector", "selector_after"])
-    (out / "change_report.html").write_text(render_change_report(r, a.title or f"{r['before']} → {r['after']}"),
-                                            encoding="utf-8")
+    if not a.named:
+        r = pseudonymise(con, r)
+
+    def build(out: Path) -> None:
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "diff.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
+        write_csv(out / "diff.csv", [i for s in r["sites"] for i in s["items"]],
+                  ["site_id", "page", "rule_id", "outcome", "impact", "status", "selector", "selector_after"])
+        (out / "change_report.html").write_text(render_change_report(r, a.title or f"{r['before']} → {r['after']}"),
+                                                encoding="utf-8")
+    from . import release_scan
+    try:
+        if a.named:      # private: real names, never released, so not scanned
+            build(Path(a.out))
+        else:            # shareable: written only if the geo/PII release scan finds nothing (as analyse)
+            release_scan.release(Path(a.out), build)
+    except release_scan.ReleaseBlocked as e:
+        return _release_failed(e)
+    if a.named:
+        print("Private change report: real site names are shown. Do not share these files.", file=sys.stderr)
     labels = {"fixed": "fixed", "new": "new", "persisting": "persisting", "persisting_moved": "persisting (element moved)"}
     print(f"Wave comparison {r['before']} -> {r['after']} (violations; pages audited in both waves)")
     for s in r["sites"]:
@@ -771,6 +791,7 @@ def cmd_diff(a) -> int:
         print(f"Pages not compared (blocked/skipped/missing in a wave): {len(r['excluded_pages'])}")
     for d in r["environment_differences"]:
         print(f"Note: the two waves ran on different software: {d}", file=sys.stderr)
+    out = Path(a.out)
     print(f"Written: {out / 'change_report.html'}, {out / 'diff.json'}, {out / 'diff.csv'}")
     return 0
 
@@ -887,6 +908,9 @@ def main(argv: list[str] | None = None) -> int:
     df.add_argument("--out", default="out/diff"); df.add_argument("--title", help="report title")
     df.add_argument("--allow-mixed-rules", action="store_true",
                     help="compare runs made with different rules versions (refused by default: R1)")
+    df.add_argument("--named", action="store_true",
+                    help="real site names and page addresses in the report and summary (private use only; default: "
+                         "keyed pseudonyms, as analyse)")
     df.set_defaults(fn=cmd_diff)
 
     an = sub.add_parser("analyse", help="RQ1-RQ5 analysis (B6): CSV tables, SVG figures, analysis.html")
