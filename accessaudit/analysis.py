@@ -127,6 +127,13 @@ def check_rules_versions(con: sqlite3.Connection, runs: dict[str, str | None], m
                             "--allow-mixed-rules to compare them anyway.")
 
 
+def request_caps(env: dict | None) -> dict | str:
+    """The request caps a run was made with (crawl safety, 2026-12-07), from its software record."""
+    if not env or "request_cap_site" not in env:
+        return "not recorded (runs before 2026-12-07)"
+    return {"per site": env["request_cap_site"], "per run": env.get("request_cap_run")}
+
+
 def pick_runs(con: sqlite3.Connection, run: str | None = None, baseline: str | None = None,
               wave2: str | None = None, no_baseline: bool = False, mixed_rules: bool = False) -> dict:
     """{"run", "baseline", "wave2"}: the AccessAudit-IN run (default latest 'accessaudit'), the plain-axe run (default latest
@@ -142,6 +149,11 @@ def pick_runs(con: sqlite3.Connection, run: str | None = None, baseline: str | N
                             + ". Pass --run with the one to analyse.")
     if no_baseline and baseline:
         raise AnalysisError("Give either a baseline run or --no-baseline, not both.")
+    if not (no_baseline or baseline):            # never choose between several baselines silently
+        bases = store.runs_of(con, "axe-plain")
+        if len(bases) > 1:
+            raise AnalysisError(f"{len(bases)} baseline runs in this database: {', '.join(bases)}. Pass --baseline "
+                                "with the one to compare (or --no-baseline).")
     base = None if no_baseline else \
         _check_run(con, baseline, "axe-plain", "Baseline run") if baseline else latest_run(con, "axe-plain")
     w2 = _check_run(con, wave2, "accessaudit", "Wave-2 run") if wave2 else None
@@ -1065,6 +1077,8 @@ def run_analysis(db_path, out_dir, *, run: str | None = None, baseline: str | No
          "z_95": config.Z_95, "min_n_for_ci": config.ANALYSIS_MIN_N_FOR_CI, "scipy": _scipy_version(),
          "interval_methods": INTERVAL_METHODS,
          "environments": envs, "environment_differences": differences(envs),
+         "request_caps": {label: request_caps(envs[label]) for label, key in
+                          (("wave 1", "run"), ("baseline", "baseline"), ("wave 2", "wave2")) if runs[key]},
          "headlines": [{"rq": h["rq"], "lines": h["lines"]} for h in heads],
          "protocol_tests": [f"Mann-Whitney U (two-sided), {a} vs {b}, site score" for a, b in RQ2_COMPARISONS]
          + ["Holm correction over these two tests"],

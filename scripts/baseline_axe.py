@@ -124,7 +124,9 @@ def robots_5xx(site) -> bool:
 
 def run_ours(browser, targets: list[dict], db: Path, delay: float, notes: str = "") -> str:
     con = store.connect(db)
-    run = store.new_run(con, notes=notes, browser=f"chromium {browser.version}", env=run_environment(browser.version))
+    run = store.new_run(con, notes=notes, browser=f"chromium {browser.version}",
+                        env=run_environment(browser.version) | {"request_cap_site": crawler.DEFAULT_SITE_REQUEST_CAP,
+                                                                "request_cap_run": None})
     for t in targets:
         store.save_site(con, run, audit_site(browser, t, delay=delay))
     con.close()

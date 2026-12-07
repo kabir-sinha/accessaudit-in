@@ -243,10 +243,15 @@ ADDRESS_REMOVED, EMAIL_REMOVED = "[address removed]", "[e-mail removed]"
 
 
 def _site_tokens(site: SiteResult) -> list[str]:
-    """Words that name this site: its name, id, every host it was audited on (with and without www) and the host's
-    first label when it is a word of at least 4 letters (e.g. "examplebank" of examplebank.test). Longest first."""
-    tokens = {site.name, site.site_id}
+    """Words that name this site (site_tokens) from a stored site result."""
     urls = [u for p in site.pages for u in (p.url, p.final_url)] + [j.url for j in site.journeys]
+    return site_tokens(site.name, site.site_id, urls)
+
+
+def site_tokens(name: str, site_id: str, urls) -> list[str]:
+    """Words that name a site: its name, id, every host it was audited on (with and without www) and the host's
+    first label when it is a word of at least 4 letters (e.g. "examplebank" of examplebank.test). Longest first."""
+    tokens = {name, site_id}
     for u in urls:
         host = (urlparse(u).hostname or "").lower()
         if host:

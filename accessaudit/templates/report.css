@@ -12,6 +12,7 @@ body {
 }
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.012em; margin: 0; font-weight: 700; }
 p { margin: 0 0 0.75rem; }
+p, li, dd { overflow-wrap: break-word; }   /* a long unbroken string (e.g. a SHA-256 hash) wraps at 320 px */
 a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }

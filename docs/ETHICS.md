@@ -49,6 +49,9 @@ datasets and tools.
 - Public dataset is **anonymised**: sites are keyed HMAC pseudonyms; pages are their template role (home, signup,
   login, contact, document) or a keyed pseudonym; no names, hosts, URL paths, HTML snippets, selectors or messages.
   A test pins the exact columns.
+- The wave **change report** (`accessaudit diff`) follows the same rule by default: site pseudonyms, page labels
+  and element selectors as keyed codes, written only if the release scan passes. `--named` (real names and
+  selectors) is for private use and is never shared.
 - **Responsible disclosure:** before any organisation is named (paper, talk, media), email them their findings
   with evidence and allow at least 30 days to respond/fix. Keep the email log in `docs/disclosure_log.md` (private).
 - Phrase results as observations at a date ("on 12 Nov 2026 the login page…"), never as legal conclusions.

@@ -91,11 +91,29 @@ def _tool(con: sqlite3.Connection, run: str) -> str | None:
 
 
 def latest_two(con: sqlite3.Connection) -> tuple[str, str] | None:
-    """The two most recent AccessAudit-IN runs, oldest first."""
+    """The two most recent AccessAudit-IN runs, oldest first; runs marked aborted in their notes are skipped."""
+    from .store import ABORTED
     cols = {r[1] for r in con.execute("PRAGMA table_info(runs)")}
-    where = "WHERE COALESCE(tool, 'accessaudit') = 'accessaudit' " if "tool" in cols else ""
-    rows = [r[0] for r in con.execute(f"SELECT run_id FROM runs {where}ORDER BY started_at DESC, rowid DESC LIMIT 2")]
+    where = "AND COALESCE(tool, 'accessaudit') = 'accessaudit' " if "tool" in cols else ""
+    rows = [r[0] for r in con.execute(f"SELECT run_id FROM runs WHERE COALESCE(notes, '') NOT LIKE ? {where}"
+                                      "ORDER BY started_at DESC, rowid DESC LIMIT 2", (ABORTED + "%",))]
     return (rows[1], rows[0]) if len(rows) == 2 else None
+
+
+def default_pair(con: sqlite3.Connection) -> tuple[str, str] | None:
+    """latest_two when no run ids are given, refused (DiffError) when that choice is ambiguous: a run that is one half
+    of a paired run (one crawl, two rules versions) could be compared with its own other half or with another wave."""
+    from .store import run_pair
+    pair = latest_two(con)
+    if pair is None:
+        return None
+    halves = [r for r in pair if run_pair(con, r)]
+    if halves:
+        named = ", ".join(f"{r} (paired with {run_pair(con, r)})" for r in halves)
+        raise DiffError(f"The latest runs are not an unambiguous before/after pair: {named} "
+                        f"{'is' if len(halves) == 1 else 'are'} half of a paired run. Name both runs with "
+                        "--before and --after.")
+    return pair
 
 
 def diff_runs(con: sqlite3.Connection, before: str, after: str) -> dict:
@@ -152,6 +170,59 @@ def diff_runs(con: sqlite3.Connection, before: str, after: str) -> dict:
             "totals": _counts(all_items), "median_score_change": statistics.median(changes) if changes else None,
             "excluded_pages": excluded,
             "environment_differences": differences({"wave 1": run_env(con, before), "wave 2": run_env(con, after)})}
+
+
+def pseudonymise(con: sqlite3.Connection, r: dict, key: str | None = None) -> dict:
+    """A copy of a diff_runs result that can be shared, with the same key and labels as `analyse` and the dataset
+    export: each site becomes its keyed pseudonym (S-...), each page its template role or keyed page label (P-...,
+    store.page_labels), each element selector its keyed hash (H-..., store.selector_hash: the same element keeps the
+    same code in both waves, while the selector, which can name the organisation or quote the page's text, is not
+    shared), and in journey goals and reasons every web or e-mail address and every word naming the site (name, id,
+    hosts: report.scrubber) is replaced. Counts and statuses are unchanged; the input is not."""
+    import copy
+
+    from .report import scrubber, site_tokens
+    from .store import page_labels, pseudonym, selector_hash
+    out = copy.deepcopy(r)
+    pages: dict[tuple[str, str], str] = {}
+    urls: dict[str, set[str]] = {}
+    for run in (r["after"], r["before"]):              # the earlier wave's label wins when both have the page
+        for (site, url), label in page_labels(con, run, key).items():
+            pages[(site, page_key(url))] = label
+            urls.setdefault(site, set()).add(url)
+    names = {s["site_id"]: s["name"] for s in r["sites"]}
+
+    def site_of(site_id: str) -> str:
+        return pseudonym(site_id, key)
+
+    def page_of(site_id: str, page: str) -> str:
+        return pages.get((site_id, page)) or _page_pseudonym(site_id, page, key)
+
+    for s in out["sites"]:
+        sid = s["site_id"]
+        label = site_of(sid)
+        scrub = scrubber(site_tokens(names.get(sid, sid), sid, sorted(urls.get(sid, ()))), label)
+        s["site_id"] = s["name"] = label
+        for p in s["pages"]:
+            p["page"] = page_of(sid, p["page"])
+        for i in s["items"]:
+            i["site_id"], i["page"] = label, page_of(sid, i["page"])
+            i["selector"], i["selector_after"] = (selector_hash(sid, i["selector"], key),
+                                                  selector_hash(sid, i["selector_after"], key))
+        for j in s["journeys"]:
+            j["page"], j["goal"], j["reason_after"] = page_of(sid, j["page"]), scrub(j["goal"]), scrub(j["reason_after"])
+    for p in out["excluded_pages"]:
+        p["site_id"], p["page"] = site_of(p["site_id"]), page_of(p["site_id"], p["page"])
+    out["sites"].sort(key=lambda s: s["site_id"])          # in pseudonym order, so the order names nothing
+    out["excluded_pages"].sort(key=lambda p: (p["site_id"], p["page"]))
+    out["pseudonymised"] = True
+    return out
+
+
+def _page_pseudonym(site_id: str, page: str, key: str | None = None) -> str:
+    """Keyed page label (P-...) for a page path that is not in the pages table (e.g. a journey's start page)."""
+    from .store import page_pseudonym
+    return page_pseudonym(site_id, "https://page.invalid" + page, key)
 
 
 def headline(r: dict) -> str:

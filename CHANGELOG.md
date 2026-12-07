@@ -6,6 +6,9 @@ named after the study stage they were frozen for; the tool version is in `pyproj
 ## [Unreleased]
 
 ### Added
+- `accessaudit combine` copies named runs from several databases into a new analysis database (sources read-only
+  and unchanged); `diff` refuses an ambiguous default and skips aborted runs; `analyse` needs `--baseline` when
+  several baselines exist; each run's record and the analysis manifest name the request caps in force.
 - Crawl safety: request caps per site (40) and per run (1,000), and a stop switch (a `STOP` file in the run's
   folder, or Ctrl-C) that ends `batch` or the baseline between pages; `--resume` continues the run.
 - Plain-language guidance on every finding: who is affected and how to fix it; terms defined at first use and in a
@@ -27,6 +30,9 @@ named after the study stage they were frozen for; the tool version is in `pyproj
   only, because the lock file is frozen for the study waves.
 
 ### Changed
+- `accessaudit diff` is pseudonymised by default, as `analyse`: the same key and site pseudonyms, page labels, element
+  selectors as keyed codes (as in the dataset export) and the release scan; `--named` gives a private report with
+  real names. The terminal summary follows the same rule.
 - Repository history restarted; earlier history kept privately.
 - Dashboard run page: one summary line counting violations, audited pages and the sites with an audited page; the
   sites table follows the replacement-sites toggle, so its count matches what is shown.
@@ -64,6 +70,8 @@ named after the study stage they were frozen for; the tool version is in `pyproj
 - Documents, code comments and generated pages use a neutral voice; displayed text names the tool as AccessAudit-IN.
 
 ### Fixed
+- Change report and analysis page: a long unbroken string (e.g. a SHA-256 hash in the software note) wraps at
+  320 px; Indian-language text in the change report's selectors carries its `lang`, as in the audit report.
 - A site whose audit process ends without a result is recorded as an error and the run continues, in `batch` and in
   the baseline.
 - CI on the first push of a new branch (no earlier commit to compare with): the privacy scan covers every tracked

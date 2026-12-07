@@ -27,6 +27,7 @@ flowchart LR
         uc_baseline(["Run the plain axe-core baseline: python scripts/baseline_axe.py"])
         uc_compare(["Compare with plain axe-core: accessaudit compare"])
         uc_compare_rules(["Compare rules 1.0 and 1.1 on the same page loads: accessaudit compare-rules"])
+        uc_combine(["Combine runs into an analysis database: accessaudit combine"])
         uc_diff(["Compare two waves: accessaudit diff"])
         uc_study(["Compare two sectors: accessaudit study"])
         uc_analyse(["Analyse RQ1 to RQ5: accessaudit analyse"])
@@ -48,6 +49,7 @@ flowchart LR
     operator --- uc_baseline
     operator --- uc_compare
     operator --- uc_compare_rules
+    operator --- uc_combine
     operator --- uc_diff
     operator --- uc_study
     operator --- uc_analyse
