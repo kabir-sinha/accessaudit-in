@@ -292,6 +292,12 @@ def done_sites(con: sqlite3.Connection, run_id: str) -> set[str]:
     return {r[0] for r in con.execute("SELECT site_id FROM sites WHERE run_id = ?", (run_id,))}
 
 
+def requests_used(con: sqlite3.Connection, run_id: str) -> int:
+    """Requests made by a run's saved sites (their 'site:requests' ledger rows): a resumed run counts on from here."""
+    return sum(int(r[0]) for r in con.execute("SELECT status FROM ledger WHERE run_id = ? AND kind = 'site:requests'",
+                                              (run_id,)) if str(r[0]).isdigit())
+
+
 def mark_unfinished(con: sqlite3.Connection, run_id: str) -> int:
     """Ledger rows of sites that were started but not saved (the run stopped mid-site) are kept and marked
     'abandoned': a resumed run audits that site again from its first page. Returns how many rows were marked."""

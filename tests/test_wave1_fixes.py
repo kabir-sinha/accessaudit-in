@@ -125,7 +125,7 @@ def test_a_site_whose_robots_txt_answered_5xx_is_retried_once_at_the_end(flaky, 
                                                          "ORDER BY rowid", (run,))]
     # each attempt: a live row as the page is done (since 2026-11-17), then its record with the error
     assert kinds == [("page", "skipped_robots"), ("page:attempt-1", "skipped_robots"), ("page", "ok"),
-                     ("page:attempt-2", "ok")]
+                     ("page:attempt-2", "ok"), ("site:requests", "3")]    # robots.txt twice, the page once
     assert "retried once" in con.execute("SELECT notes FROM pages").fetchone()[0]
     assert seen.count("/robots.txt") == 2 and seen.count("/") == 1          # the page itself loaded once
 
@@ -138,5 +138,5 @@ def test_a_second_server_error_stays_skipped_with_both_attempts_recorded(flaky, 
     con = sqlite3.connect(tmp_path / "r.db")
     assert [r[0] for r in con.execute("SELECT status FROM pages WHERE run_id = ?", (run,))] == ["skipped_robots"]
     assert [r[0] for r in con.execute("SELECT kind FROM ledger WHERE run_id = ? ORDER BY rowid", (run,))] == [
-        "page", "page:attempt-1", "page", "page:attempt-2"]       # each attempt: its live row, then its record
+        "page", "page:attempt-1", "page", "page:attempt-2", "site:requests"]   # each attempt: live row, then record
     assert "/" not in seen

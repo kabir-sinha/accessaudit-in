@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 
 import yaml
 
-from . import __version__, config, ruleset
+from . import __version__, config, crawler, ruleset
 
 
 def _print_summary(site) -> None:
@@ -34,6 +34,24 @@ def _print_summary(site) -> None:
 
 RULES_HELP = ("rules version (R1): 1.0 (wave 1), 1.1, or paired = one crawl evaluated with both, stored as two runs "
               f"(default {config.RULES_VERSION})")
+
+
+def _request_cap_args(parser, run: bool = True) -> None:
+    """Crawl safety: request caps (crawler.DEFAULT_*); batch also stops on a STOP file in --out or Ctrl-C (exit 3)."""
+    parser.add_argument("--max-requests-per-site", type=_positive_int, default=crawler.DEFAULT_SITE_REQUEST_CAP,
+                        help="at most this many requests to one site (default %(default)s)")
+    if run:
+        parser.add_argument("--max-requests-per-run", type=_positive_int, default=crawler.DEFAULT_RUN_REQUEST_CAP,
+                            help="at most this many requests in the run; then it stops and --resume continues it "
+                                 "(default %(default)s). A file named STOP in --out, or Ctrl-C, also stops the run "
+                                 "after the current page (exit status 3)")
+
+
+def _positive_int(text: str) -> int:
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return n
 
 
 def _rules_arg(parser) -> None:
@@ -203,7 +221,7 @@ def cmd_audit(a) -> int:
     versions = rule_versions_for(a.rules)
     with open_browser(headless=not a.headed) as b:
         site = audit_site(b, target, out_dir=out, delay=a.delay, check_pdfs=not a.no_pdfs, snapshot_dir=snaps,
-                          rules=a.rules)
+                          rules=a.rules, request_cap=a.max_requests_per_site)
     paths = write_reports([site], out, f"{target['name']}", delay=a.delay, named=a.named,
                           rules=versions[0])
     extra = _pair_reports([site], versions, out, target["name"], delay=a.delay, named=a.named)
@@ -243,7 +261,12 @@ def cmd_batch(a) -> int:
     out = Path(a.out)
     if not _disk_ok(out, sum(len(page_entries(t)) for t in spec["targets"])):
         return 2
+    control = crawler.RunControl(out, a.max_requests_per_site, a.max_requests_per_run)
+    if control.stop_file.exists():
+        print(f"{control.stop_file} exists and would stop the run: remove it, then start or resume.", file=sys.stderr)
+        return 2
     targets_sha = hashlib.sha256(raw).hexdigest()
+    caps = {"request_cap_site": a.max_requests_per_site, "request_cap_run": a.max_requests_per_run}
     con = store.connect(out / "results.db")
     from .environment import run_environment
     versions = auditor.rule_versions_for(a.rules)
@@ -268,43 +291,67 @@ def cmd_batch(a) -> int:
         done = store.done_sites(con, run_id)
         for r in runs.values():
             store.mark_unfinished(con, r)
-        print(f"Resuming {run_id}: {len(done)} of {len(spec['targets'])} sites already done.")
+        control.used = store.requests_used(con, run_id)
+        print(f"Resuming {run_id}: {len(done)} of {len(spec['targets'])} sites already done, "
+              f"{control.used} requests made so far.")
     else:
         run_id = None
     todo = [t for t in spec["targets"] if t["id"] not in done]
     audited: dict = {}
+
+    def finish(t, site) -> str:
+        """Count a site's requests; save it unless the run must stop (then it is audited again on --resume)."""
+        n = control.count(site)
+        if getattr(site, "stopped", ""):
+            store.ledger_add(con, run_id, t["id"], -1, "site:stopped", "", f"{site.stopped}: not saved, audited again "
+                             "on --resume")
+            return site.stopped
+        _save_versions(con, runs, site)
+        store.ledger_add(con, run_id, t["id"], -1, "site:requests", crawler.count_note(site), str(n))
+        audited[site.site_id] = site
+        _print_summary(site)
+        return ""
     if config.ISOLATE_SITES:     # each site in its own process, stopped if it runs past its limit (isolate.py)
         from . import isolate
         if run_id is None and todo:
             version = isolate.browser_version(headless=not a.headed)  # for the run record
-            runs = _new_runs(con, versions, lambda v: run_environment(version, rules=v) | {"targets_sha256": targets_sha},
+            runs = _new_runs(con, versions,
+                             lambda v: run_environment(version, rules=v) | {"targets_sha256": targets_sha} | caps,
                              spec.get("notes", ""), f"chromium {version}")
             run_id = runs[versions[0]]
-        for t in todo:
-            for j in t.get("journeys", []):
-                j.setdefault("match", [j["goal"]])
-            print(f"Auditing {t['id']} ({len(t.get('pages', []))} pages) ...", flush=True)
-            snaps = None if a.no_snapshots else out / "snapshots" / run_id / t["id"]   # internal only (E3)
+        with control.ctrl_c():
+            for t in todo:
+                control.stopped = control.why_stop()
+                if control.stopped:
+                    break
+                for j in t.get("journeys", []):
+                    j.setdefault("match", [j["goal"]])
+                print(f"Auditing {t['id']} ({len(t.get('pages', []))} pages) ...", flush=True)
+                snaps = None if a.no_snapshots else out / "snapshots" / run_id / t["id"]   # internal only (E3)
 
-            def ledger(item, kind, url, status, sid=t["id"]):
-                store.ledger_add(con, run_id, sid, item, kind, url, status)
-            site = isolate.run_site(t, {"out_dir": out, "delay": a.delay, "check_pdfs": not a.no_pdfs,
-                                        "snapshot_dir": snaps, "rules": a.rules}, on_ledger=ledger, headless=not a.headed)
-            _save_versions(con, runs, site)
-            audited[site.site_id] = site
-            _print_summary(site)
+                def ledger(item, kind, url, status, sid=t["id"]):
+                    store.ledger_add(con, run_id, sid, item, kind, url, status)
+                site = isolate.run_site(t, {"out_dir": out, "delay": a.delay, "check_pdfs": not a.no_pdfs,
+                                            "snapshot_dir": snaps, "rules": a.rules, **control.site_kwargs()},
+                                        on_ledger=ledger, headless=not a.headed)
+                control.stopped = finish(t, site)
+                if control.stopped:
+                    break
         todo = []                # the loop below is the in-process path (tests that patch functions in this process)
     for start in range(0, max(len(todo), 1), config.BROWSER_RESTART_SITES):
         chunk = todo[start:start + config.BROWSER_RESTART_SITES]
-        if not chunk:
+        if not chunk or control.stopped:
             break
         with auditor.open_browser(headless=not a.headed) as b:     # a fresh browser every BROWSER_RESTART_SITES sites
             if run_id is None:
                 runs = _new_runs(con, versions,
-                                 lambda v, b=b: run_environment(b.version, rules=v) | {"targets_sha256": targets_sha},
-                                 spec.get("notes", ""), f"chromium {b.version}")
+                                 lambda v, b=b: run_environment(b.version, rules=v) | {"targets_sha256": targets_sha}
+                                 | caps, spec.get("notes", ""), f"chromium {b.version}")
                 run_id = runs[versions[0]]
             for t in chunk:
+                control.stopped = control.why_stop()
+                if control.stopped:
+                    break
                 for j in t.get("journeys", []):
                     j.setdefault("match", [j["goal"]])
                 print(f"Auditing {t['id']} ({len(t.get('pages', []))} pages) ...", flush=True)
@@ -313,14 +360,26 @@ def cmd_batch(a) -> int:
 
                 def ledger(item, kind, url, status, sid=t["id"]):
                     store.ledger_add(con, run_id, sid, item, kind, url, status)
-                site = auditor.audit_site(b, t, out_dir=out, delay=a.delay, check_pdfs=not a.no_pdfs,
-                                          snapshot_dir=snaps, progress=ledger, rules=a.rules)
-                _save_versions(con, runs, site)
-                audited[site.site_id] = site
-                _print_summary(site)
+                with control.ctrl_c():
+                    site = auditor.audit_site(b, t, out_dir=out, delay=a.delay, check_pdfs=not a.no_pdfs,
+                                              snapshot_dir=snaps, progress=ledger, rules=a.rules,
+                                              **control.site_kwargs())
+                control.stopped = finish(t, site)
+                if control.stopped:
+                    break
     if run_id is None:
         print("No targets in the file.", file=sys.stderr)
         return 2
+    if control.stopped:     # what finished is saved, what did not is in the ledger; --resume continues the run
+        n_done = len(store.done_sites(con, run_id))
+        store.ledger_add(con, run_id, "", -1, "run:stopped", "", f"{control.stopped}: {n_done} of "
+                         f"{len(spec['targets'])} sites saved, {control.used} requests made")
+        con.commit()
+        print(f"Run {run_id} stopped ({control.stopped}): {n_done} of {len(spec['targets'])} sites saved, "
+              f"{control.used} requests made. To continue: accessaudit batch {a.targets} --out {a.out} --resume"
+              + (f" (remove {control.stop_file} first)" if control.stop_file.exists() else
+                 " (with a higher --max-requests-per-run if the run's cap stopped it)"))
+        return 3
     # sites audited now keep every detail for the report; sites done before a resume come back from the database
     sites = [audited.get(t["id"]) or store.load_site(con, run_id, t["id"]) for t in spec["targets"]]
     for s in sites:           # a site saved before a resume: its pair comes back from the pair's run
@@ -732,6 +791,7 @@ def main(argv: list[str] | None = None) -> int:
     au.add_argument("--delay", type=float, default=config.MIN_DELAY_SECONDS)
     au.add_argument("--no-pdfs", action="store_true")
     au.add_argument("--headed", action="store_true")
+    _request_cap_args(au, run=False)
     au.add_argument("--named", action="store_true",
                     help="real site names and addresses in the report (private use only; default: pseudonymised)")
     _rules_arg(au)
@@ -745,6 +805,7 @@ def main(argv: list[str] | None = None) -> int:
     ba.add_argument("--no-snapshots", action="store_true", help="do not keep internal HTML snapshots of audited pages")
     ba.add_argument("--resume", action="store_true",
                     help="continue the latest run in --out: sites saved in full are not audited again")
+    _request_cap_args(ba)
     ba.add_argument("--named", action="store_true",
                     help="real site names and addresses in the report (private use only; default: pseudonymised)")
     _rules_arg(ba)

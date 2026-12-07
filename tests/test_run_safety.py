@@ -272,7 +272,7 @@ def test_resume_continues_the_same_run_and_is_idempotent(site, tmp_path, fast, m
     assert con.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 1
     assert [r[0] for r in con.execute("SELECT site_id FROM sites ORDER BY rowid")] == ["s0", "s1"]
     kinds = [r[0] for r in con.execute("SELECT kind FROM ledger WHERE site_id = 's1' ORDER BY rowid")]
-    assert kinds == ["page:abandoned", "page", "page"]
+    assert kinds == ["page:abandoned", "page", "page", "site:requests"]     # then the site's request count
     assert all(utc(r[0]) for r in con.execute("SELECT finished_at FROM ledger"))
     con.close()
     s.seen.clear()
