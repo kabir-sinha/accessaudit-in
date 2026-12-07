@@ -22,6 +22,10 @@ datasets and tools.
 - **Run limits:** 90 s per page and 15 min per site; a site is stopped at its first 403, 429 or challenge page, and its
   remaining pages are recorded as not requested. robots.txt is read again when each site is audited, and a
   Crawl-delay longer than the 5 s default is honoured.
+- **Request caps and stop switch:** at most 40 requests per site and 1,000 per run (page and journey loads, PDF HEAD
+  and GET, robots.txt); a request past a cap is never made, and what was not requested is recorded with the reason.
+  Wave 1 needed at most 21 per site and 427 for its run. A file named `STOP` in the run's folder, or Ctrl-C, ends
+  `batch` or the baseline after the current page; the site in progress is not saved and `--resume` continues the run.
 - **No evasion.** Bot-protection/WAF pages are detected and *excluded*. The crawler does not rotate IPs, spoof devices
   or solve CAPTCHAs. Coverage gaps are reported honestly.
 - The User-Agent names the tool and "academic accessibility research", plus a contact taken from the environment

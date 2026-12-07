@@ -6,6 +6,8 @@ named after the study stage they were frozen for; the tool version is in `pyproj
 ## [Unreleased]
 
 ### Added
+- Crawl safety: request caps per site (40) and per run (1,000), and a stop switch (a `STOP` file in the run's
+  folder, or Ctrl-C) that ends `batch` or the baseline between pages; `--resume` continues the run.
 - Plain-language guidance on every finding: who is affected and how to fix it; terms defined at first use and in a
   glossary on every page.
 - Dashboard: the sector comparison follows the study's primary analysis (original sites, both protocol tests,
