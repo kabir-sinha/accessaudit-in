@@ -24,7 +24,7 @@ PY=.venv/bin/python
 exec "$PY" scripts/privacy_scan.py --staged
 """
 COMMIT_MSG_HOOK = f"""#!/bin/sh
-{MARKER}: no attribution lines in the commit message.
+{MARKER}: message check.
 [ -f scripts/check_commit_messages.py ] || exit 0   # a branch from before the check: nothing to run
 PY=.venv/bin/python
 [ -x "$PY" ] || PY=python3
