@@ -91,11 +91,29 @@ def _tool(con: sqlite3.Connection, run: str) -> str | None:
 
 
 def latest_two(con: sqlite3.Connection) -> tuple[str, str] | None:
-    """The two most recent AccessAudit-IN runs, oldest first."""
+    """The two most recent AccessAudit-IN runs, oldest first; runs marked aborted in their notes are skipped."""
+    from .store import ABORTED
     cols = {r[1] for r in con.execute("PRAGMA table_info(runs)")}
-    where = "WHERE COALESCE(tool, 'accessaudit') = 'accessaudit' " if "tool" in cols else ""
-    rows = [r[0] for r in con.execute(f"SELECT run_id FROM runs {where}ORDER BY started_at DESC, rowid DESC LIMIT 2")]
+    where = "AND COALESCE(tool, 'accessaudit') = 'accessaudit' " if "tool" in cols else ""
+    rows = [r[0] for r in con.execute(f"SELECT run_id FROM runs WHERE COALESCE(notes, '') NOT LIKE ? {where}"
+                                      "ORDER BY started_at DESC, rowid DESC LIMIT 2", (ABORTED + "%",))]
     return (rows[1], rows[0]) if len(rows) == 2 else None
+
+
+def default_pair(con: sqlite3.Connection) -> tuple[str, str] | None:
+    """latest_two when no run ids are given, refused (DiffError) when that choice is ambiguous: a run that is one half
+    of a paired run (one crawl, two rules versions) could be compared with its own other half or with another wave."""
+    from .store import run_pair
+    pair = latest_two(con)
+    if pair is None:
+        return None
+    halves = [r for r in pair if run_pair(con, r)]
+    if halves:
+        named = ", ".join(f"{r} (paired with {run_pair(con, r)})" for r in halves)
+        raise DiffError(f"The latest runs are not an unambiguous before/after pair: {named} "
+                        f"{'is' if len(halves) == 1 else 'are'} half of a paired run. Name both runs with "
+                        "--before and --after.")
+    return pair
 
 
 def diff_runs(con: sqlite3.Connection, before: str, after: str) -> dict:

@@ -47,6 +47,11 @@ def _request_cap_args(parser, run: bool = True) -> None:
                                  "after the current page (exit status 3)")
 
 
+def _caps(site: int, run: int | None = None) -> dict:
+    """The request caps in force, for a run's software record (run None: the command has no run cap)."""
+    return {"request_cap_site": site, "request_cap_run": run}
+
+
 def _positive_int(text: str) -> int:
     n = int(text)
     if n < 1:
@@ -108,7 +113,9 @@ def cmd_demo(a) -> int:
     db_path = Path(a.out) / "results.db"
     db_path.unlink(missing_ok=True)              # the demo database always holds one fresh run (or one fresh pair)
     con = store.connect(db_path)
-    runs = _new_runs(con, versions, lambda v: run_environment(version, rules=v), "Demo site (planted barriers)",
+    runs = _new_runs(con, versions,
+                     lambda v: run_environment(version, rules=v) | _caps(crawler.DEFAULT_SITE_REQUEST_CAP),
+                     "Demo site (planted barriers)",
                      "chromium")
     _save_versions(con, runs, site)
     con.close()                                  # saved first, so numbers.json records the finished database's hash
@@ -266,7 +273,7 @@ def cmd_batch(a) -> int:
         print(f"{control.stop_file} exists and would stop the run: remove it, then start or resume.", file=sys.stderr)
         return 2
     targets_sha = hashlib.sha256(raw).hexdigest()
-    caps = {"request_cap_site": a.max_requests_per_site, "request_cap_run": a.max_requests_per_run}
+    caps = _caps(a.max_requests_per_site, a.max_requests_per_run)
     con = store.connect(out / "results.db")
     from .environment import run_environment
     versions = auditor.rule_versions_for(a.rules)
@@ -696,9 +703,22 @@ def cmd_analyse(a) -> int:
     return 0
 
 
+def cmd_combine(a) -> int:
+    from . import store
+    try:
+        counts = store.combine_runs(Path(a.out), [(Path(db), run) for db, run in a.take])
+    except (store.CombineError, sqlite3.Error) as e:
+        print(e, file=sys.stderr)
+        return 2
+    for run, tables in counts.items():
+        print(f"{run}: " + ", ".join(f"{n} {t}" for t, n in tables.items() if n))
+    print(f"Combined {len(counts)} runs into {a.out}; every source database is unchanged (SHA-256 before and after).")
+    return 0
+
+
 def cmd_diff(a) -> int:
     from . import store
-    from .diff import STATUSES, DiffError, diff_runs, latest_two, render_change_report
+    from .diff import STATUSES, DiffError, default_pair, diff_runs, render_change_report
     from .validation import write_csv
     try:
         con = store.connect_readonly(Path(a.db))
@@ -706,9 +726,14 @@ def cmd_diff(a) -> int:
         print(f"No database at {a.db}.", file=sys.stderr)
         return 2
     if bool(a.before) != bool(a.after):
-        print("Give both --before and --after, or neither (then the two latest runs are used).", file=sys.stderr)
+        print("Give both --before and --after, or neither (then the two latest runs are used, if that choice is "
+              "unambiguous).", file=sys.stderr)
         return 2
-    pair = (a.before, a.after) if a.before else latest_two(con)
+    try:
+        pair = (a.before, a.after) if a.before else default_pair(con)
+    except DiffError as e:
+        print(e, file=sys.stderr)
+        return 2
     if not pair:
         print("Need two AccessAudit-IN runs in this database to compare.", file=sys.stderr)
         return 2
@@ -849,6 +874,13 @@ def main(argv: list[str] | None = None) -> int:
     cr.add_argument("--out", help="folder for rules_comparison.csv/.json (default: next to the database)")
     cr.add_argument("--named", action="store_true", help="also name the runs and where a check failed (private use)")
     cr.set_defaults(fn=cmd_compare_rules)
+
+    cb = sub.add_parser("combine", help="copy named runs from one or more databases into a new analysis database "
+                                        "(sources read-only and unchanged)")
+    cb.add_argument("out", help="the new database (refused if it exists)")
+    cb.add_argument("--take", nargs=2, action="append", required=True, metavar=("DB", "RUN"),
+                    help="a source database and the run id to copy from it; repeat for every run")
+    cb.set_defaults(fn=cmd_combine)
 
     df = sub.add_parser("diff", help="wave comparison: fixed / new / persisting + accessible change report")
     df.add_argument("db"); df.add_argument("--before", help="earlier run id"); df.add_argument("--after", help="later run id")

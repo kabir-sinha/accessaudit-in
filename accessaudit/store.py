@@ -107,6 +107,89 @@ def connect(path: Path) -> sqlite3.Connection:
     return con
 
 
+RUN_TABLES = ("runs", "sites", "pages", "findings", "journeys", "documents", "ledger")
+COMBINED_FROM = ("CREATE TABLE IF NOT EXISTS combined_from (run_id TEXT PRIMARY KEY, source_file TEXT, "
+                 "source_sha256 TEXT)")
+
+
+class CombineError(ValueError):
+    """The runs cannot be combined as asked."""
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def combine_runs(out: Path, picks: list[tuple[Path, str]]) -> dict[str, dict[str, int]]:
+    """Copy the named runs ((source database, run id), ...) into a NEW database, for an analysis that needs runs kept
+    in different databases (wave 1, the re-run, wave 2). Sources are opened read-only and their SHA-256 must be the
+    same after the copy; every row of each run is copied in its stored order, with all of its columns (refused if the
+    new schema lacks one); table combined_from records the source file and its SHA-256 for each run. Returns
+    {run_id: {table: rows copied}}, checked against the new database."""
+    out = Path(out)
+    if not picks:
+        raise CombineError("No runs given.")
+    sources = {Path(p).resolve() for p, _ in picks}
+    if out.resolve() in sources:
+        raise CombineError("The new database cannot be one of the sources.")
+    if out.exists():
+        raise CombineError(f"{out} exists: combine only writes a new database.")
+    ids = [run for _, run in picks]
+    if len(set(ids)) != len(ids):
+        raise CombineError("A run id is given twice; each run can be copied once.")
+    for s in sources:
+        if not s.is_file():
+            raise CombineError(f"No database at {s}.")
+    before = {s: file_sha256(s) for s in sources}
+    for path, run in picks:                                  # every run must exist before anything is written
+        src = connect_readonly(Path(path))
+        try:
+            if not src.execute("SELECT 1 FROM runs WHERE run_id = ?", (run,)).fetchone():
+                raise CombineError(f"Run {run} is not in {path}.")
+        finally:
+            src.close()
+    con = connect(out)
+    con.execute(COMBINED_FROM)
+    counts: dict[str, dict[str, int]] = {}
+    try:
+        for path, run in picks:
+            src = connect_readonly(Path(path))
+            try:
+                counts[run] = {}
+                for table in RUN_TABLES:
+                    cols = [r[1] for r in src.execute(f"PRAGMA table_info({table})")]
+                    if not cols:                             # an older database without this table (the ledger)
+                        counts[run][table] = 0
+                        continue
+                    have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+                    if set(cols) - have:
+                        raise CombineError(f"{path}: {table} has columns this version does not know: "
+                                           f"{', '.join(sorted(set(cols) - have))}.")
+                    rows = src.execute(f"SELECT {', '.join(cols)} FROM {table} WHERE run_id = ? ORDER BY rowid",
+                                       (run,)).fetchall()
+                    con.executemany(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
+                                    [tuple(r) for r in rows])
+                    counts[run][table] = len(rows)
+            finally:
+                src.close()
+            con.execute("INSERT INTO combined_from VALUES (?, ?, ?)", (run, str(path), before[Path(path).resolve()]))
+        con.commit()
+        for run, tables in counts.items():                   # what was written is what was read
+            for table, n in tables.items():
+                if con.execute(f"SELECT COUNT(*) FROM {table} WHERE run_id = ?", (run,)).fetchone()[0] != n:
+                    raise CombineError(f"{table} of run {run}: the copy does not match the source.")
+    finally:
+        con.close()
+    changed = [str(s) for s in sources if file_sha256(s) != before[s]]
+    if changed:
+        raise CombineError(f"A source database changed during the copy: {', '.join(changed)}.")
+    return counts
+
+
 def connect_readonly(path: Path) -> sqlite3.Connection:
     """Open an existing database read-only (SQLite URI mode=ro): viewers such as the
     dashboard can never change audit evidence. Raises if the file does not exist."""
@@ -308,6 +391,18 @@ def mark_unfinished(con: sqlite3.Connection, run_id: str) -> int:
 
 
 ABORTED = "ABORTED"     # a run whose notes start with this was stopped by hand and is never chosen by default
+
+
+def runs_of(con: sqlite3.Connection, tool: str = "accessaudit") -> list[str]:
+    """Every run of a tool, oldest first, skipping runs marked aborted in their notes."""
+    not_aborted = "COALESCE(notes, '') NOT LIKE ?"
+    if not _has_tool_column(con):        # a database from before B5 holds only AccessAudit-IN runs
+        if tool != "accessaudit":
+            return []
+        return [r[0] for r in con.execute(f"SELECT run_id FROM runs WHERE {not_aborted} ORDER BY started_at, rowid",
+                                          (ABORTED + "%",))]
+    return [r[0] for r in con.execute(f"SELECT run_id FROM runs WHERE {not_aborted} AND COALESCE(tool, 'accessaudit') "
+                                      "= ? ORDER BY started_at, rowid", (ABORTED + "%", tool))]
 
 
 def latest_run(con: sqlite3.Connection, tool: str | None = "accessaudit") -> str | None:
