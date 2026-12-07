@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    participant caller as Caller (audit_site or the baseline script)
+    participant auditor as auditor.audit_page
+    participant crawler
+    participant page as Chromium page (Playwright)
+    participant axe_runner
+    participant india_rules
+    participant docs_check
+    participant fixes
+    participant scoring
+    caller->>auditor: audit_page(url, throttle)
+    auditor->>crawler: allowed(url) checks robots.txt
+    alt disallowed by robots.txt
+        auditor-->>caller: PageResult with status skipped_robots
+    end
+    auditor->>crawler: throttle.wait(url), at least 5 s per host
+    auditor->>page: goto, network idle, DOM quiet (_load)
+    auditor->>auditor: looks_blocked(title, text)
+    alt bot-protection page
+        auditor-->>caller: PageResult with status blocked_by_protection (excluded)
+    end
+    auditor->>axe_runner: run_axe(page, url)
+    axe_runner->>page: axe-core in every frame, WCAG 2.1 A/AA run
+    axe_runner-->>auditor: findings, rules passed and failed, frames not reached
+    auditor->>auditor: coverage_notes(meta)
+    auditor->>india_rules: collect(page), then evaluate(facts)
+    india_rules-->>auditor: IN-* findings
+    loop each same-site PDF link
+        auditor->>docs_check: analyse_pdf(bytes), then findings_for_pdf
+    end
+    auditor->>fixes: attach_fixes(page, findings)
+    loop each fixable violation, up to the verification budget
+        fixes->>page: apply the test fix
+        fixes->>axe_runner: recheck_rule(page, rule, selector)
+        fixes->>page: undo the test fix
+    end
+    fixes-->>auditor: page notes (a failed undo marks later fixes not verified)
+    auditor->>scoring: page_score(failed rules)
+    auditor-->>caller: PageResult (findings, score, notes, documents)

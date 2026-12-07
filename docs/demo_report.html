@@ -1,0 +1,2265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Accessibility audit report for S-4037441f92: WCAG 2.1 A/AA, India-specific checks and keyboard journeys.">
+<meta name="generator" content="AccessAudit-IN 0.1.0">
+<title>S-4037441f92 – Accessibility audit report · AccessAudit-IN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%239cc2ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+/* Apply the reader's saved theme before the page paints (no flash). Shared by report and dashboard. */
+try { var t = localStorage.getItem("aa-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) { /* storage blocked */ }
+</script>
+<style>
+:root { --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eef1f5; --text: #101828; --muted: #475467; --line: #dde2e9; --line-strong: #7c8696; --accent: #1d4ed8; --accent-soft: #e8eefc; --focus: #1d4ed8; --masthead: #0b1f3a; --masthead-text: #ffffff; --masthead-muted: #c3cede; --masthead-accent: #9cc2ff; --critical: #b42318; --critical-bg: #fdecea; --serious: #9a4600; --serious-bg: #fff0de; --moderate: #735600; --moderate-bg: #fbf3d5; --minor: #475467; --minor-bg: #eef1f5; --ok: #067647; --ok-bg: #e3f5eb; --review: #6b3fa0; --review-bg: #f1ebfa; --advisory: #1c5d8c; --advisory-bg: #e4eff8; }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) { --bg: #0d1117; --surface: #151b23; --surface-2: #1e2631; --text: #e6edf3; --muted: #a3afbd; --line: #2a333f; --line-strong: #6e7a8a; --accent: #7fadff; --accent-soft: #172540; --focus: #7fadff; --masthead: #0a1424; --masthead-text: #f5f7fa; --masthead-muted: #a9b6c8; --masthead-accent: #8fb8ff; --critical: #ff8f86; --critical-bg: #3b1614; --serious: #ffb46b; --serious-bg: #3a230d; --moderate: #ecd06a; --moderate-bg: #30280c; --minor: #b9c4d1; --minor-bg: #222a34; --ok: #6fd69a; --ok-bg: #10301e; --review: #c9a8ff; --review-bg: #2a1e3f; --advisory: #8cc6f0; --advisory-bg: #132a3d; }
+}
+:root[data-theme="dark"] { --bg: #0d1117; --surface: #151b23; --surface-2: #1e2631; --text: #e6edf3; --muted: #a3afbd; --line: #2a333f; --line-strong: #6e7a8a; --accent: #7fadff; --accent-soft: #172540; --focus: #7fadff; --masthead: #0a1424; --masthead-text: #f5f7fa; --masthead-muted: #a9b6c8; --masthead-accent: #8fb8ff; --critical: #ff8f86; --critical-bg: #3b1614; --serious: #ffb46b; --serious-bg: #3a230d; --moderate: #ecd06a; --moderate-bg: #30280c; --minor: #b9c4d1; --minor-bg: #222a34; --ok: #6fd69a; --ok-bg: #10301e; --review: #c9a8ff; --review-bg: #2a1e3f; --advisory: #8cc6f0; --advisory-bg: #132a3d; }
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* AccessAudit-IN report styles. Colours come from accessaudit/theme.py (CSS variables above). */
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  /* System fonts: no download, works offline, no third-party request; Indic fallbacks last. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial,
+               "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", sans-serif;
+  font-size: 1rem; line-height: 1.6; font-feature-settings: "kern"; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.012em; margin: 0; font-weight: 700; }
+p { margin: 0 0 0.75rem; }
+a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+code, pre, kbd { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.85em; }
+code { background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.num, td.num, th.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+[hidden] { display: none !important; }
+
+.skip {
+  position: absolute; left: 12px; top: -100px; z-index: 100; padding: 10px 16px; border-radius: 8px;
+  background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+}
+.skip:focus { top: 12px; }
+
+/* ---------- masthead ---------- */
+.masthead { background: var(--masthead); color: var(--masthead-text); }
+.masthead a { color: var(--masthead-accent); }
+.masthead :focus-visible { outline-color: var(--masthead-accent); }
+.masthead-inner { max-width: 1240px; margin: 0 auto; padding: 20px 24px 28px; }
+.brandbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+@media (max-width: 600px) { .brand-tag { display: none; } }
+.brand svg { flex: none; }
+.brand-tag { font-weight: 500; color: var(--masthead-muted); font-size: 0.875rem; padding-left: 10px;
+             border-left: 1px solid rgb(255 255 255 / .25); }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 700; color: var(--masthead-muted); margin: 28px 0 6px; }
+.masthead h1 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); }
+.masthead .subtitle { color: var(--masthead-muted); margin: 8px 0 0; font-size: 1.05rem; max-width: 70ch; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 28px; margin: 24px 0 0; padding: 18px 0 0;
+        border-top: 1px solid rgb(255 255 255 / .16); }
+.meta div { min-width: 0; }
+.meta dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--masthead-muted); font-weight: 600; }
+.meta dd { margin: 2px 0 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+
+.meta .dd-sub { display: block; color: var(--masthead-muted); font-size: 0.875rem; }
+
+/* toolbar (theme switch + print) — appears only when JS runs */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.seg { display: inline-flex; border: 1px solid rgb(255 255 255 / .5); border-radius: 999px; padding: 2px; margin: 0; }
+.seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seg label { position: relative; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px;
+             font-size: 0.875rem; cursor: pointer; color: var(--masthead-text); }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--masthead-text); color: var(--masthead); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--masthead-accent); outline-offset: 1px; }
+.btn-ghost { font: inherit; font-size: 0.875rem; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+             background: transparent; color: var(--masthead-text); border: 1px solid rgb(255 255 255 / .5); }
+.btn-ghost:hover { background: rgb(255 255 255 / .08); }
+
+/* ---------- layout (U4): one column on every screen; the contents list sits above the page as a row of links ---------- */
+.layout { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.toc { padding-top: 24px; }
+.toc h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.toc li { margin: 0; }
+.toc a { display: flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line);
+         border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 0.9rem; line-height: 1.35; }
+.toc a:hover { color: var(--text); }
+.toc a[aria-current="true"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.toc .sub a { font-size: 0.85rem; }
+main { min-width: 0; }
+
+/* ---------- sections ---------- */
+.section { padding-top: 40px; }
+.section > h2, .site-head h2 { font-size: 1.5rem; margin-bottom: 6px; }
+.section-lede { color: var(--muted); margin-bottom: 20px; max-width: 75ch; }
+h3.sub { font-size: 1.125rem; margin: 32px 0 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgb(16 24 40 / .05); }
+
+/* headline + key figures */
+.headline { font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); line-height: 1.5; font-weight: 500; max-width: 68ch; margin: 4px 0 24px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.kpi { padding: 16px 18px; }
+.kpi .v { display: block; font-size: 1.9rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: 1rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.nowrap { white-space: nowrap; }                       /* a score and its "/ 100" stay on one line */
+.kpi .k { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 4px; line-height: 1.4; }
+.kpi.is-critical { box-shadow: inset 0 4px 0 var(--critical), 0 1px 2px rgb(16 24 40 / .05); }
+.kpi.is-critical .v { color: var(--critical); }
+
+@media (min-width: 720px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Narrow phones: one tile per row, so a value such as "68.5 / 100" stays on one line inside the card. */
+@media (max-width: 399.98px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+
+/* severity bar (decorative: the legend carries the numbers) */
+.sev { padding: 18px 20px; margin-top: 14px; }
+.sev h3 { font-size: 1rem; margin-bottom: 12px; }
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg.bar { display: block; width: 100%; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.bar rect { stroke: var(--surface); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.seg-critical { fill: var(--critical); }
+.seg-serious { fill: url(#aa-stripes-serious); }
+.seg-moderate { fill: var(--moderate); }
+.seg-minor { fill: url(#aa-stripes-minor); }
+.pat-serious { fill: var(--serious); } .pat-serious-gap { fill: color-mix(in srgb, var(--serious) 80%, var(--surface)); }
+.pat-minor { fill: var(--minor); } .pat-minor-gap { fill: color-mix(in srgb, var(--minor) 65%, var(--surface)); }
+.site-bar { margin-top: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 12px 0 0; padding: 0; font-size: 0.9rem; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend b { font-variant-numeric: tabular-nums; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.swatch.critical { background: var(--critical); } .swatch.serious { background: var(--serious); }
+.swatch.moderate { background: var(--moderate); } .swatch.minor { background: var(--minor); }
+
+/* badges: colour + text + shape, never colour alone */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; font-size: 0.8125rem;
+         font-weight: 650; line-height: 1.5; white-space: nowrap; border: 1px solid transparent; }
+.badge::before { content: ""; width: 7px; height: 7px; background: currentColor; flex: none; }
+.badge.critical { color: var(--critical); background: var(--critical-bg); }
+.badge.critical::before { transform: rotate(45deg); }
+.badge.serious { color: var(--serious); background: var(--serious-bg); }
+.badge.serious::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 8px; height: 8px; }
+.badge.moderate { color: var(--moderate); background: var(--moderate-bg); }
+.badge.moderate::before { border-radius: 50%; }
+.badge.minor { color: var(--minor); background: var(--minor-bg); }
+.badge.minor::before { border-radius: 50%; background: transparent; border: 1.5px solid currentColor; width: 6px; height: 6px; }
+.badge.ok { color: var(--ok); background: var(--ok-bg); }
+.badge.ok::before { width: 5px; height: 9px; background: transparent; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.badge.blocked, .badge.not_found, .badge.error { color: var(--critical); background: var(--critical-bg); }
+.badge.blocked::before, .badge.not_found::before, .badge.error::before {
+  width: 9px; height: 9px; background: currentColor; clip-path: polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%); }
+.badge.outcome-violation { color: var(--critical); background: transparent; border-color: currentColor; }
+.badge.outcome-needs_review { color: var(--review); background: var(--review-bg); }
+.badge.outcome-advisory { color: var(--advisory); background: var(--advisory-bg); }
+.badge.outcome-violation::before, .badge.outcome-needs_review::before, .badge.outcome-advisory::before { display: none; }
+.badge.status-muted { color: var(--muted); background: var(--surface-2); }
+.badge.status-muted::before { display: none; }
+
+/* tables */
+.table-wrap { position: relative; /* keeps screen-reader-only text inside the scroll area */ overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.table-wrap:focus-visible { outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.925rem; }
+caption { text-align: left; caption-side: top; padding: 12px 16px; color: var(--muted); font-size: 0.875rem; border-bottom: 1px solid var(--line); }
+th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { background: var(--surface-2); font-size: 0.8125rem; font-weight: 650; color: var(--muted); line-height: 1.3; }
+.scorecell { white-space: nowrap; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody th { font-weight: 600; }
+td.num, th.num { text-align: right; }
+td.url { max-width: 34ch; overflow-wrap: anywhere; }
+tbody th[scope="row"] { min-width: 16ch; }
+.table-wrap table { min-width: 560px; }
+.scorecell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 104px; }
+svg.meter { display: block; width: 48px; height: 6px; border-radius: 999px; overflow: hidden; flex: none; }
+.meter-track { fill: var(--surface-2); } .meter-fill { fill: var(--accent); }
+.dash { position: relative; color: var(--muted); }
+
+/* site header */
+.site { padding-top: 48px; }
+.site-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 28px; align-items: center; padding: 22px 24px; }
+.site-head :is(h1, h2, h3) { overflow-wrap: anywhere; }   /* a site name with no break point still wraps at 320 px */
+.site-head .sector { display: inline-block; margin-top: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--muted);
+                     background: var(--surface-2); padding: 2px 10px; border-radius: 999px; }
+.ring { position: relative; width: 120px; height: 120px; }
+.ring svg { display: block; transform: rotate(-90deg); }
+.ring .track { stroke: var(--surface-2); }
+.ring .value { stroke: var(--accent); stroke-linecap: round; }
+.ring .label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.ring .label { margin: 0; inset: 12px; border-radius: 50%; background: var(--surface); } /* solid backdrop: contrast is measurable */
+.ring .label b { font-size: 1.75rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ring .label span { font-size: 0.75rem; color: var(--muted); }
+.ring.none .label b { font-size: 1.25rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 24px; list-style: none; margin: 12px 0 0; padding: 0; font-size: 0.9rem; color: var(--muted); }
+.facts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.site-head.single { grid-template-columns: minmax(0, 1fr); }
+td.page-col { min-width: 13ch; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 560px) { .site-head { grid-template-columns: minmax(0, 1fr); } }
+
+/* journeys */
+.journeys { display: grid; gap: 12px; list-style: none; margin: 12px 0 0; padding: 0; }
+.journey { padding: 16px 18px 16px 22px; box-shadow: inset 4px 0 0 var(--line-strong); }
+.journey.completed { box-shadow: inset 4px 0 0 var(--ok); }
+.journey.blocked, .journey.not_found, .journey.error { box-shadow: inset 4px 0 0 var(--critical); }
+.journey-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.journey-top h4 { font-size: 1rem; }
+.journey-top .where { font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
+.journey p.reason { margin: 8px 0 0; }
+.stops { margin: 10px 0 4px; padding: 0; list-style: none; counter-reset: stop; display: grid; gap: 4px; }
+.stops li { counter-increment: stop; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 8px; font-size: 0.875rem; align-items: baseline; }
+.stops li::before { content: counter(stop); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
+/* V4: keyboard path picture. Shapes and words mark the end, colours only repeat them. */
+.jpath-wrap { margin: 10px 0 0; max-width: 720px; }
+.jpath { display: block; width: 100%; height: auto; }
+.jpath-line { stroke: var(--line-strong); stroke-width: 2; }
+.jpath-stop { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.jpath-goal { fill: none; stroke: var(--ok); stroke-width: 3; }
+.jpath-stuck { fill: var(--surface); stroke: var(--critical); stroke-width: 3; }
+.jpath-num { fill: var(--text); font-weight: 700; }
+.jpath-role { fill: var(--muted); }
+.jpath-mark { fill: var(--text); font-weight: 700; }
+.stop-mark { font-weight: 700; }
+.stops-end { margin: 6px 0 0; font-size: 0.875rem; }
+@media (forced-colors: active) {
+  .jpath-line, .jpath-stop, .jpath-goal, .jpath-stuck { stroke: CanvasText; }
+  .jpath-stop, .jpath-stuck { fill: Canvas; }
+  .jpath-num, .jpath-role, .jpath-mark { fill: CanvasText; }
+}
+.stops .role { display: inline-block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem;
+               color: var(--muted); background: var(--surface-2); padding: 0 6px; border-radius: 4px; margin-right: 6px; }
+.stops li:last-child { font-weight: 600; }
+
+/* disclosure (details) */
+details.more { margin-top: 10px; }
+details.more > summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; font-weight: 600; min-height: 24px; width: fit-content; }
+
+/* findings */
+.ftools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; margin: 12px 0;
+          background: var(--surface-2); border-radius: 12px; }
+.ftools fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ftools legend { float: left; font-size: 0.875rem; font-weight: 600; margin-right: 6px; padding: 0; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px;
+        border: 1px solid var(--line-strong); background: var(--surface); font-size: 0.875rem; cursor: pointer; }
+.chip input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chip:has(input:not(:checked)) { color: var(--muted); border-style: dashed; }
+.btn { font: inherit; font-size: 0.875rem; min-height: 32px; padding: 0 12px; border-radius: 8px; cursor: pointer;
+       border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }
+.btn:hover { background: var(--accent-soft); }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fstatus { font-size: 0.875rem; color: var(--muted); margin: 0; width: 100%; }
+.findings { display: grid; gap: 10px; }
+details.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+details.finding > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; border-radius: 12px; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary::before { content: ""; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; margin: 0 4px; }
+details.finding[open] > summary::before { transform: rotate(45deg); }
+details.finding[open] > summary { border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.f-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.f-title .badge { white-space: normal; }   /* a long label (e.g. "Could not be decided automatically") wraps at 320 px */
+.f-title .rule { font-weight: 650; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9rem; overflow-wrap: anywhere; }
+.f-count { font-size: 0.8125rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f-body { padding: 14px 18px 18px; }
+.f-body .msg { font-size: 1rem; }
+.sc-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; }
+.sc-list li { font-size: 0.8125rem; background: var(--surface-2); border-radius: 6px; padding: 2px 8px; }
+.sc-list .derived { color: var(--muted); }
+.ev { border-top: 1px dashed var(--line); padding: 12px 0 4px; }
+.ev-where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.875rem; color: var(--muted); margin-bottom: 8px; }
+.ev-where code { color: var(--text); }
+pre { background: var(--surface-2); color: var(--text); padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap;
+      overflow-wrap: anywhere; margin: 0 0 10px; line-height: 1.5; font-size: 0.8125rem; }
+.fix { border-radius: 10px; padding: 10px 12px; background: var(--accent-soft); font-size: 0.925rem; }
+.fix-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 4px; }
+.fix-head strong { font-size: 0.875rem; }
+.fix p { margin: 0 0 4px; }
+.fix-code { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 2px; }
+.fix-code code { background: var(--surface); padding: 4px 8px; flex: 1 1 auto; min-width: 0; }
+.fix .note { color: var(--muted); font-size: 0.875rem; margin: 4px 0 0; }
+/* V5: before / change / after of a verified fix. Insertions and removals are marked by underline and strike-through
+   plus hidden words "added" / "removed", never by colour alone. */
+.fix-diff { margin: 8px 0 0; }
+.diff-label { margin: 8px 0 2px; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.fix-diff pre { margin: 0; padding: 8px 10px; background: var(--surface-2); border-radius: 8px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-change { margin: 0; }
+.fix-diff ins { text-decoration: underline 2px; background: var(--ok-bg); color: var(--text); }
+.fix-diff del { text-decoration: line-through 2px; background: var(--critical-bg); color: var(--text); }
+@media (forced-colors: active) { .fix-diff ins, .fix-diff del { background: Canvas; color: CanvasText; } }
+.copy { position: relative; flex: none; font: inherit; font-size: 0.75rem; min-height: 24px; min-width: 24px; padding: 0 8px; border-radius: 6px; cursor: pointer;
+        border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }
+.copy:hover { background: var(--accent-soft); }
+.empty { padding: 18px; color: var(--ok); font-weight: 600; }
+
+/* method */
+.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.method .card { padding: 18px 20px; }
+.method h3 { font-size: 1rem; margin-bottom: 6px; }
+.method p { color: var(--muted); font-size: 0.925rem; margin: 0; }
+.formula { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; color: var(--text); background: var(--surface-2);
+           display: inline-block; padding: 2px 8px; border-radius: 6px; margin-top: 6px; }
+
+/* footer */
+.foot { border-top: 1px solid var(--line); background: var(--surface); }
+.foot-inner { max-width: 1240px; margin: 0 auto; padding: 28px 24px 36px; display: grid; gap: 18px 40px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); font-size: 0.9rem; }
+.foot h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+.foot ul { list-style: none; margin: 0; padding: 0; }
+.foot li { margin: 2px 0; }
+.foot p { color: var(--muted); margin: 0 0 6px; }
+.to-top { display: inline-block; margin-top: 8px; font-size: 0.875rem; }
+
+/* ---------- motion, forced colours, print ---------- */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+@media (forced-colors: active) {
+  .masthead { background: Canvas; color: CanvasText; }
+  .masthead .subtitle, .eyebrow, .meta dt, .meta .dd-sub, .brand-tag, .seg label { color: CanvasText; }
+  .masthead a { color: LinkText; }
+  .badge, .chip, .card, .kpi, .journey, details.finding, .table-wrap, .fix, .seg, .btn, .btn-ghost, .copy { border: 1px solid CanvasText; }
+  .badge::before, .swatch { forced-color-adjust: none; background: CanvasText; }
+  .bar, .meter { display: none; }
+  .ring .value { stroke: Highlight; } .ring .track { stroke: GrayText; }
+  .seg label:has(input:checked) { outline: 2px solid Highlight; }
+  .toc a[aria-current="true"] { border-left-color: Highlight; }
+}
+
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; font-size: 10.5pt; }
+  .skip, .toc, .toolbar, .ftools, .copy, .to-top { display: none !important; }
+  .layout { display: block; padding: 0; max-width: none; }
+  .masthead, .masthead-inner { background: #fff !important; color: #000 !important; padding: 0 0 12pt; }
+  .masthead .subtitle, .masthead dt, .eyebrow, .brand-tag { color: #333 !important; }
+  .meta { border-top-color: #999; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card, details.finding, .journey, .table-wrap, .kpi { box-shadow: none; break-inside: avoid; }
+  details.finding::details-content, details.more::details-content { content-visibility: visible; display: block; }
+  details.finding > summary::before { display: none; }
+  .section, .site { padding-top: 18pt; }
+  .site { break-before: page; }
+  a { color: #000; }
+  .f-body a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #333; overflow-wrap: anywhere; }
+  svg.bar, svg.meter, .swatch, .badge::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* U1: the verdict box, first thing on the page: plain sentences, large enough to read first */
+.verdict { margin: 24px 0 0; padding: 20px 24px; border-left: 6px solid var(--accent); }
+.verdict h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.verdict p { margin: 8px 0 0; max-width: 70ch; font-size: 1.0625rem; line-height: 1.6; }
+@media (forced-colors: active) { .verdict { border-left-color: CanvasText; } }
+/* U2: headline tiles, each with one plain line of meaning and where its value comes from */
+.tiles { margin-top: 16px; grid-template-columns: minmax(0, 1fr); }
+.tiles .k { margin: 0 0 4px; color: var(--text); font-weight: 650; font-size: 0.9375rem; }
+.tiles .meaning { display: block; margin-top: 6px; font-size: 0.9375rem; line-height: 1.45; }
+.tiles .detail { display: block; margin-top: 4px; color: var(--muted); font-size: 0.8125rem; }
+.also { margin: 14px 0 0; color: var(--muted); max-width: 75ch; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* U4: details sections. The summary names what opens; closed by default on screen, always open in print. */
+details.fold { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+details.fold > summary { cursor: pointer; padding: 10px 16px; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+details.fold > summary:hover { color: var(--accent); }
+details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+details.fold > .fold-body { padding: 12px 16px 16px; }
+/* U4: severity is always colour + text + a shape icon (diamond, triangle, disc, ring), so it survives greyscale */
+.sev-icon { width: 0.75em; height: 0.75em; flex: none; vertical-align: -0.05em; fill: currentColor; stroke: currentColor; }
+.sev-icon.sev-critical { color: var(--critical); } .sev-icon.sev-serious { color: var(--serious); }
+.sev-icon.sev-moderate { color: var(--moderate); } .sev-icon.sev-minor { color: var(--minor); }
+.badge.has-icon::before { display: none; }
+.legend .sev-icon, th .sev-icon, .kpi .sev-icon { margin-right: 4px; }
+@media print {
+  details::details-content { content-visibility: visible; display: block; }
+  details > summary { list-style: none; }
+  details.fold { border: 0; }
+  details.fold > summary { padding: 0; min-height: 0; font-size: 1rem; }
+  .verdict, .tiles, figure, .figure-card { break-inside: avoid; }
+  .verdict { border-left: 3pt solid #000; }
+  h2, h3, summary { break-after: avoid; }
+  [data-enhance], .tablist { display: none !important; }
+  .sev-icon { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+/* U5: a named (private) page says so in a box; a pseudonymised page says how sites and pages are labelled */
+.notice { border: 2px solid var(--review); background: var(--review-bg); color: var(--text); border-radius: 12px; padding: 12px 16px; margin: 24px 0 0; }
+.notice strong { color: var(--review); }
+@media (forced-colors: active) { .notice { border-color: CanvasText; } }
+.pseudo-note { margin: 12px 0 0; font-size: 0.875rem; max-width: 75ch; }
+
+/* U6 / U7: plain lines on findings, definitions at first use, glossary */
+.plain-line { margin: .25rem 0; }
+.defs { color: var(--muted); }
+.glossary-list { display: grid; gap: .5rem; margin: 0; }
+.glossary-list dt { font-weight: 600; }
+.glossary-list dd { margin: 0; }
+.glossary-list dfn { font-style: normal; }
+.pages-note { margin: 10px 0 0; font-size: 0.875rem; }
+
+</style>
+</head>
+<body><a class="skip" href="#main">Skip to main content</a>
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <pattern id="aa-stripes-serious" width="1.6" height="10" patternUnits="userSpaceOnUse"><rect class="pat-serious" width="1.1" height="10"/><rect class="pat-serious-gap" x="1.1" width="0.5" height="10"/></pattern>
+    <pattern id="aa-stripes-minor" width="1" height="10" patternUnits="userSpaceOnUse"><rect class="pat-minor" width="0.6" height="10"/><rect class="pat-minor-gap" x="0.6" width="0.4" height="10"/></pattern>
+  </defs></svg>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brandbar">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".14"/><rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="currentColor" opacity=".45"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--masthead-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>AccessAudit-IN</span><span class="brand-tag">Independent accessibility audit</span>
+      </div>
+      <div class="toolbar" data-enhance hidden>
+        <fieldset class="seg">
+          <legend>Colour theme</legend>
+          <label><input type="radio" name="aa-theme" value="auto" checked>Auto</label><label><input type="radio" name="aa-theme" value="light">Light</label><label><input type="radio" name="aa-theme" value="dark">Dark</label>
+        </fieldset>
+        <button type="button" class="btn-ghost" data-action="print">Print or save as PDF</button>
+      </div>
+    </div>
+    <p class="eyebrow">Accessibility audit report</p>
+    <h1>S-4037441f92</h1>
+    <p class="subtitle">Conformance target: WCAG 2.1 Level A and AA, the version named in SEBI&#39;s July 2025 circular and GIGW 3.0.</p>
+    <dl class="meta">
+
+      <div><dt>Generated</dt><dd><time datetime="2026-11-19">19 Nov 2026</time></dd></div>
+      <div><dt>Scope</dt><dd>1 site · 12 pages audited</dd></div>
+      <div><dt>Engine</dt><dd>AccessAudit-IN 0.1.0 · axe-core 4.13.0</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="toc">
+    <nav aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#verdict-h">In short</a></li>
+        <li><a href="#summary">Summary</a></li>
+        
+        <li class="sub"><a href="#site-S-4037441f92">S-4037441f92</a></li>
+        <li><a href="#method">Method and limitations</a></li>
+        <li><a href="#glossary">Terms used</a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section class="card verdict" aria-labelledby="verdict-h">
+      <h2 id="verdict-h">In short</h2>
+      <p>AccessAudit-IN tested 12 pages of 1 website for barriers that make it hard to use for disabled people, with automated checks and keyboard-only journeys.</p><p>AccessAudit-IN found 24 problems that fail the WCAG 2.1 AA accessibility standard; 10 of them are critical, meaning they can stop someone finishing a task.</p><p>4 of 7 keyboard-only journeys where the goal was found were completed.</p><p>Automated checks find only some barriers, so this report is evidence to review, not a certificate: testing with disabled people is still needed.</p>
+    </section>
+    <p class="muted pseudo-note">Sites are shown by keyed pseudonyms (S-…) and pages by their role or a keyed pseudonym (P-…); web and e-mail addresses in the evidence are removed.</p>
+
+    <section class="section" id="summary" aria-labelledby="h-summary">
+      <h2 id="h-summary">Summary</h2>
+      <p class="headline">24 WCAG 2.1 AA violations found on 12 audited pages across 1 site; 10 are critical. 4 of 7 keyboard journeys where the goal was found were completed.</p>
+      <p class="defs"><dfn>Site score</dfn>: From 0 to 100: the middle (median) page score of a site; 100 means no WCAG 2.1 AA rule failed on the page. <dfn>Violation</dfn>: A barrier that fails the WCAG 2.1 AA standard. <dfn>Needs review</dfn>: Something that is often a barrier, but a person must check it: the tool cannot decide alone. <dfn>Advisory</dfn>: Good practice beyond the standard; not counted as a failure. See <a href="#glossary">Terms used</a>.</p>
+      <ul class="kpis tiles">
+        <li class="card kpi"><span class="k">Site score</span><span class="v"><span class="nowrap">84.8<small> / 100</small></span></span><span class="meaning">100 means no automated check failed; lower means more or worse problems.</span><span class="detail">from 1 site with an audited page</span></li>
+        <li class="card kpi is-critical"><span class="k"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical problems</span><span class="v">10</span><span class="meaning">Problems that can stop someone finishing a task.</span></li>
+        <li class="card kpi"><span class="k">Keyboard journeys completed, of 7 journeys where the goal was found</span><span class="v">4</span><span class="meaning">Tasks a keyboard-only user could finish, out of those whose goal was found on the page.</span></li>
+        <li class="card kpi"><span class="k">Suggested fixes verified</span><span class="v"><span class="nowrap">12<small> / 13</small></span></span><span class="meaning">Suggested fixes that made the failing check pass when applied.</span></li>
+        
+      </ul>
+      <p class="muted pages-note"><dfn>Pages audited</dfn>: Pages that loaded and were checked. Pages that failed to load, were disallowed by robots.txt or showed bot protection are not counted; study figures count the original sites only.</p>
+      <p class="also">Also found: 24 violations of WCAG 2.1 AA in all, 14 findings that need human review and 9 advisory findings beyond the standard.</p>
+
+      <div class="card sev">
+        <h3>Violations by severity</h3>
+        <svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="seg-critical" x="0.0" width="41.67" height="10"/><rect class="seg-serious" x="41.67" width="50.0" height="10"/><rect class="seg-moderate" x="91.67" width="8.33" height="10"/></svg>
+        <ul class="legend"><li><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical <b>10</b></li><li><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious <b>12</b></li><li><svg class="sev-icon sev-moderate" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5"/></svg>Moderate <b>2</b></li><li><svg class="sev-icon sev-minor" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.75" fill="none" stroke-width="2.5"/></svg>Minor <b>0</b></li></ul>
+      </div>
+
+      <h3 class="sub" id="h-sites">Sites</h3>
+      <div class="table-wrap" role="region" aria-labelledby="h-sites" tabindex="0">
+        <table>
+          <caption>Worst first. Site score is the median page score; 100 means no WCAG 2.1 AA rule failed. Counts include keyboard-journey violations.</caption>
+          <thead><tr><th scope="col">Site</th><th scope="col">Sector</th><th scope="col" class="num">Score</th><th scope="col" class="num">Pages</th>
+            <th scope="col" class="num"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</th><th scope="col" class="num"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</th><th scope="col" class="num">Pages with critical</th><th scope="col" class="num">Journeys done</th></tr></thead>
+          <tbody>
+          
+            <tr><th scope="row"><a href="#site-S-4037441f92">S-4037441f92</a></th><td>Demo</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="84.8" height="6"/></svg><span class="num">84.8</span></span></td>
+              <td class="num">12</td>
+              <td class="num">10</td>
+              <td class="num">12</td>
+              <td class="num">41.7%</td>
+              <td class="num">4 / 7</td></tr>
+          
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    
+
+    
+    <section class="site" id="site-S-4037441f92" aria-labelledby="h-S-4037441f92">
+      <div class="card site-head">
+        
+        <div class="ring">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+            <circle class="value" cx="60" cy="60" r="52" fill="none" stroke-width="10" pathLength="100" stroke-dasharray="84.8 100"/>
+          </svg>
+          <p class="label"><b>84.8</b><span>out of 100</span></p>
+        </div>
+        <div>
+          <h2 id="h-S-4037441f92">S-4037441f92</h2>
+          <span class="sector">Sector: Demo</span>
+          <ul class="facts">
+            <li><b>12</b> pages audited</li>
+            <li><b>1</b> skipped by robots.txt</li>
+            <li><b>1</b> excluded (bot protection)</li>
+            
+            <li><b>24</b> violations</li>
+            <li><b>4 / 7</b> journeys completed</li>
+          </ul>
+          <div class="site-bar"><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="seg-critical" x="0.0" width="41.67" height="10"/><rect class="seg-serious" x="41.67" width="50.0" height="10"/><rect class="seg-moderate" x="91.67" width="8.33" height="10"/></svg></div>
+          <ul class="legend"><li><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical <b>10</b></li><li><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious <b>12</b></li><li><svg class="sev-icon sev-moderate" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5"/></svg>Moderate <b>2</b></li><li><svg class="sev-icon sev-minor" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.75" fill="none" stroke-width="2.5"/></svg>Minor <b>0</b></li></ul>
+        </div>
+      </div>
+
+      
+      <h3 class="sub" id="pages-S-4037441f92">Pages</h3>
+      <div class="table-wrap" role="region" aria-label="Pages of S-4037441f92" tabindex="0">
+        <table>
+          <caption>Every page the crawler visited, with its score and finding counts.</caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">Status</th><th scope="col" class="num">Score</th><th scope="col" class="num">Violations</th><th scope="col" class="num">Needs review</th></tr></thead>
+          <tbody>
+          
+            <tr><td class="url"><span class="page-label">home</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="28.2" height="6"/></svg><span class="num">28.2</span></span></td>
+              <td class="num">10</td>
+              <td class="num">1</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-56b413246a</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="100.0" height="6"/></svg><span class="num">100.0</span></span></td>
+              <td class="num">0</td>
+              <td class="num">0</td></tr>
+          
+            <tr><td class="url"><span class="page-label">signup</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="80.1" height="6"/></svg><span class="num">80.1</span></span></td>
+              <td class="num">1</td>
+              <td class="num">1</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-cdfdb31a62</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="100.0" height="6"/></svg><span class="num">100.0</span></span></td>
+              <td class="num">0</td>
+              <td class="num">1</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-529fe581b2</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="80.1" height="6"/></svg><span class="num">80.1</span></span></td>
+              <td class="num">1</td>
+              <td class="num">0</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-ab24f9539f</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="71.7" height="6"/></svg><span class="num">71.7</span></span></td>
+              <td class="num">2</td>
+              <td class="num">1</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-6acc4b7b00</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="89.5" height="6"/></svg><span class="num">89.5</span></span></td>
+              <td class="num">1</td>
+              <td class="num">0</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-ecc96d7c47</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="100.0" height="6"/></svg><span class="num">100.0</span></span></td>
+              <td class="num">0</td>
+              <td class="num">0</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-5ec94c0f92</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="80.1" height="6"/></svg><span class="num">80.1</span></span></td>
+              <td class="num">2</td>
+              <td class="num">0</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-87f698a7db</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="89.5" height="6"/></svg><span class="num">89.5</span></span></td>
+              <td class="num">1</td>
+              <td class="num">0</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-3b7ed2a7b2</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="100.0" height="6"/></svg><span class="num">100.0</span></span></td>
+              <td class="num">0</td>
+              <td class="num">5</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-4dba518027</span></td>
+              <td>Audited</td>
+              <td class="num"><span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="80.1" height="6"/></svg><span class="num">80.1</span></span></td>
+              <td class="num">1</td>
+              <td class="num">4</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-0793c0b401</span></td>
+              <td><span class="badge status-muted">Skipped: robots.txt</span></td>
+              <td class="num"><span class="dash" title="No audited page">–<span class="visually-hidden">no score</span></span></td>
+              <td class="num">–</td>
+              <td class="num">–</td></tr>
+          
+            <tr><td class="url"><span class="page-label">P-98fc2182ab</span></td>
+              <td><span class="badge status-muted">Excluded: bot protection</span></td>
+              <td class="num"><span class="dash" title="No audited page">–<span class="visually-hidden">no score</span></span></td>
+              <td class="num">–</td>
+              <td class="num">–</td></tr>
+          
+          </tbody>
+        </table>
+      </div>
+      
+
+      
+      <h3 class="sub">Keyboard journeys</h3>
+      <p class="section-lede">Can a keyboard or screen-reader user reach the goal by pressing Tab only? At every stop the role and name a screen reader would announce are recorded.</p>
+      <ol class="journeys">
+      
+        <li class="card journey blocked">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge blocked">Blocked</span>
+            <span class="where">from <span class="page-label">home</span> · 8 Tab presses</span>
+          </div>
+          <p class="reason">&#39;Login&#39; is visible and clickable with a mouse but is not keyboard-focusable. Cycled through all 8 keyboard stops without reaching the target.</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 108" role="img" aria-labelledby="jp-s-4037441f92-1-title jp-s-4037441f92-1-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-1-title">Keyboard path for Login: 8 Tab stops, goal not reached by Tab</title><desc id="jp-s-4037441f92-1-desc">Stops in the order a keyboard user reaches them: 1 link Personal banking; 2 link Open an account; 3 button (no name); 4 textbox PAN number; 5 textbox (no name); 6 button Check status; 7 link Account opening form (PDF); 8 link KYC declaration (PDF). goal not reached by Tab.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><line class="jpath-line" x1="124" y1="26" x2="208" y2="26"/><line class="jpath-line" x1="208" y1="26" x2="292" y2="26"/><line class="jpath-line" x1="292" y1="26" x2="376" y2="26"/><line class="jpath-line" x1="376" y1="26" x2="460" y2="26"/><line class="jpath-line" x1="460" y1="26" x2="544" y2="26"/><line class="jpath-line" x1="544" y1="26" x2="628" y2="26"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="124" cy="26" r="14"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="208" cy="26" r="14"/><text class="jpath-num" x="208" y="30" text-anchor="middle">3</text><text class="jpath-role" x="208" y="58" text-anchor="middle">button</text><circle class="jpath-stop" cx="292" cy="26" r="14"/><text class="jpath-num" x="292" y="30" text-anchor="middle">4</text><text class="jpath-role" x="292" y="58" text-anchor="middle">textbox</text><circle class="jpath-stop" cx="376" cy="26" r="14"/><text class="jpath-num" x="376" y="30" text-anchor="middle">5</text><text class="jpath-role" x="376" y="58" text-anchor="middle">textbox</text><circle class="jpath-stop" cx="460" cy="26" r="14"/><text class="jpath-num" x="460" y="30" text-anchor="middle">6</text><text class="jpath-role" x="460" y="58" text-anchor="middle">button</text><circle class="jpath-stop" cx="544" cy="26" r="14"/><text class="jpath-num" x="544" y="30" text-anchor="middle">7</text><text class="jpath-role" x="544" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="628" cy="26" r="14"/><text class="jpath-num" x="628" y="30" text-anchor="middle">8</text><text class="jpath-role" x="628" y="58" text-anchor="middle">link</text><text class="jpath-mark" x="24" y="98">goal not reached by Tab</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (8 stops)</summary>
+            <ol class="stops"><li><span><span class="role">link</span>Personal banking</span></li><li><span><span class="role">link</span>Open an account</span></li><li><span><span class="role">button</span>(no name)</span></li><li><span><span class="role">textbox</span>PAN number</span></li><li><span><span class="role">textbox</span>(no name)</span></li><li><span><span class="role">button</span>Check status</span></li><li><span><span class="role">link</span>Account opening form (PDF)</span></li><li><span><span class="role">link</span>KYC declaration (PDF)</span></li></ol>
+            <p class="stops-end"><strong>Goal not reached by Tab.</strong></p>
+          </details>
+          
+        </li>
+      
+        <li class="card journey completed">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge ok">Completed</span>
+            <span class="where">from <span class="page-label">P-56b413246a</span> · 3 Tab presses</span>
+          </div>
+          <p class="reason">Reached &#39;Login&#39; (link) after 3 Tab presses.</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 84" role="img" aria-labelledby="jp-s-4037441f92-2-title jp-s-4037441f92-2-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-2-title">Keyboard path for Login: 3 Tab stops, goal reached at stop 3</title><desc id="jp-s-4037441f92-2-desc">Stops in the order a keyboard user reaches them: 1 link Skip to main content; 2 link Home; 3 link Login. goal reached at stop 3.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><line class="jpath-line" x1="124" y1="26" x2="208" y2="26"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="124" cy="26" r="14"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">link</text><circle class="jpath-goal" cx="208" cy="26" r="19"/><circle class="jpath-stop" cx="208" cy="26" r="14"/><text class="jpath-num" x="208" y="30" text-anchor="middle">3</text><text class="jpath-role" x="208" y="58" text-anchor="middle">link</text><text class="jpath-mark" x="208" y="72" text-anchor="middle">goal</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (3 stops)</summary>
+            <ol class="stops"><li><span><span class="role">link</span>Skip to main content</span></li><li><span><span class="role">link</span>Home</span></li><li><span><span class="role">link</span>Login <strong class="stop-mark">(goal reached)</strong></span></li></ol>
+            
+          </details>
+          
+        </li>
+      
+        <li class="card journey blocked">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge blocked">Blocked</span>
+            <span class="where">from <span class="page-label">P-24dceb42fe</span> · 3 Tab presses</span>
+          </div>
+          <p class="reason">Keyboard focus is stuck on #dob (keyboard trap).</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 84" role="img" aria-labelledby="jp-s-4037441f92-3-title jp-s-4037441f92-3-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-3-title">Keyboard path for Login: 3 Tab stops, stuck here (keyboard trap) at stop 3</title><desc id="jp-s-4037441f92-3-desc">Stops in the order a keyboard user reaches them: 1 textbox Date of birth; 2 textbox Date of birth; 3 textbox Date of birth. stuck here (keyboard trap) at stop 3.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><line class="jpath-line" x1="124" y1="26" x2="208" y2="26"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">textbox</text><circle class="jpath-stop" cx="124" cy="26" r="14"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">textbox</text><rect class="jpath-stuck" x="192" y="10" width="32" height="32"/><text class="jpath-num" x="208" y="30" text-anchor="middle">3</text><text class="jpath-role" x="208" y="58" text-anchor="middle">textbox</text><text class="jpath-mark" x="208" y="72" text-anchor="middle">stuck</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (3 stops)</summary>
+            <ol class="stops"><li><span><span class="role">textbox</span>Date of birth</span></li><li><span><span class="role">textbox</span>Date of birth</span></li><li><span><span class="role">textbox</span>Date of birth <strong class="stop-mark">(stuck here (keyboard trap))</strong></span></li></ol>
+            
+          </details>
+          
+        </li>
+      
+        <li class="card journey blocked">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge blocked">Blocked</span>
+            <span class="where">from <span class="page-label">P-ecc96d7c47</span> · 2 Tab presses</span>
+          </div>
+          <p class="reason">Reached the element showing &#39;Login&#39; but it is announced as &#39;btn_primary_1&#39; — a screen-reader user would not recognise it.</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 84" role="img" aria-labelledby="jp-s-4037441f92-4-title jp-s-4037441f92-4-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-4-title">Keyboard path for Login: 2 Tab stops, shows the goal but is announced differently at stop 2</title><desc id="jp-s-4037441f92-4-desc">Stops in the order a keyboard user reaches them: 1 link Home; 2 button btn_primary_1. shows the goal but is announced differently at stop 2.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">link</text><rect class="jpath-stuck" x="108" y="10" width="32" height="32"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">button</text><text class="jpath-mark" x="124" y="72" text-anchor="middle">wrong name</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (2 stops)</summary>
+            <ol class="stops"><li><span><span class="role">link</span>Home</span></li><li><span><span class="role">button</span>btn_primary_1 <strong class="stop-mark">(shows the goal but is announced differently)</strong></span></li></ol>
+            
+          </details>
+          
+        </li>
+      
+        <li class="card journey completed">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge ok">Completed</span>
+            <span class="where">from <span class="page-label">P-1403846a39</span> · 3 Tab presses</span>
+          </div>
+          <p class="reason">Reached &#39;Log in&#39; (button) after 3 Tab presses.</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 84" role="img" aria-labelledby="jp-s-4037441f92-5-title jp-s-4037441f92-5-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-5-title">Keyboard path for Login: 3 Tab stops, goal reached at stop 3</title><desc id="jp-s-4037441f92-5-desc">Stops in the order a keyboard user reaches them: 1 textbox Customer ID; 2 textbox Password; 3 button Log in. goal reached at stop 3.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><line class="jpath-line" x1="124" y1="26" x2="208" y2="26"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">textbox</text><circle class="jpath-stop" cx="124" cy="26" r="14"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">textbox</text><circle class="jpath-goal" cx="208" cy="26" r="19"/><circle class="jpath-stop" cx="208" cy="26" r="14"/><text class="jpath-num" x="208" y="30" text-anchor="middle">3</text><text class="jpath-role" x="208" y="58" text-anchor="middle">button</text><text class="jpath-mark" x="208" y="72" text-anchor="middle">goal</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (3 stops)</summary>
+            <ol class="stops"><li><span><span class="role">textbox</span>Customer ID</span></li><li><span><span class="role">textbox</span>Password</span></li><li><span><span class="role">button</span>Log in <strong class="stop-mark">(goal reached)</strong></span></li></ol>
+            
+          </details>
+          
+        </li>
+      
+        <li class="card journey completed">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge ok">Completed</span>
+            <span class="where">from <span class="page-label">P-1fb17efd99</span> · 4 Tab presses</span>
+          </div>
+          <p class="reason">Reached &#39;Login&#39; (link) after 4 Tab presses.</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 84" role="img" aria-labelledby="jp-s-4037441f92-6-title jp-s-4037441f92-6-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-6-title">Keyboard path for Login: 4 Tab stops, goal reached at stop 4</title><desc id="jp-s-4037441f92-6-desc">Stops in the order a keyboard user reaches them: 1 textbox Loan amount; 2 textbox Years; 3 button Calculate; 4 link Login. goal reached at stop 4.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><line class="jpath-line" x1="124" y1="26" x2="208" y2="26"/><line class="jpath-line" x1="208" y1="26" x2="292" y2="26"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">textbox</text><circle class="jpath-stop" cx="124" cy="26" r="14"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">textbox</text><circle class="jpath-stop" cx="208" cy="26" r="14"/><text class="jpath-num" x="208" y="30" text-anchor="middle">3</text><text class="jpath-role" x="208" y="58" text-anchor="middle">button</text><circle class="jpath-goal" cx="292" cy="26" r="19"/><circle class="jpath-stop" cx="292" cy="26" r="14"/><text class="jpath-num" x="292" y="30" text-anchor="middle">4</text><text class="jpath-role" x="292" y="58" text-anchor="middle">link</text><text class="jpath-mark" x="292" y="72" text-anchor="middle">goal</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (4 stops)</summary>
+            <ol class="stops"><li><span><span class="role">textbox</span>Loan amount</span></li><li><span><span class="role">textbox</span>Years</span></li><li><span><span class="role">button</span>Calculate</span></li><li><span><span class="role">link</span>Login <strong class="stop-mark">(goal reached)</strong></span></li></ol>
+            
+          </details>
+          
+        </li>
+      
+        <li class="card journey completed">
+          <div class="journey-top">
+            <h4>Login</h4>
+            <span class="badge ok">Completed</span>
+            <span class="where">from <span class="page-label">P-64f97cfd04</span> · 9 Tab presses</span>
+          </div>
+          <p class="reason">Reached &#39;Log in&#39; (link) after 9 Tab presses.</p>
+          <div class="jpath-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 158" role="img" aria-labelledby="jp-s-4037441f92-7-title jp-s-4037441f92-7-desc" class="jpath" font-family="system-ui, sans-serif" font-size="12"><title id="jp-s-4037441f92-7-title">Keyboard path for Login: 9 Tab stops, goal reached at stop 9</title><desc id="jp-s-4037441f92-7-desc">Stops in the order a keyboard user reaches them: 1 link Savings offers; 2 button Card offers; 3 link Loan offers; 4 link Rates; 5 link Branches; 6 link Deposits; 7 link Insurance; 8 link Menu item; 9 link Log in. goal reached at stop 9.</desc><line class="jpath-line" x1="40" y1="26" x2="124" y2="26"/><line class="jpath-line" x1="124" y1="26" x2="208" y2="26"/><line class="jpath-line" x1="208" y1="26" x2="292" y2="26"/><line class="jpath-line" x1="292" y1="26" x2="376" y2="26"/><line class="jpath-line" x1="376" y1="26" x2="460" y2="26"/><line class="jpath-line" x1="460" y1="26" x2="544" y2="26"/><line class="jpath-line" x1="544" y1="26" x2="628" y2="26"/><line class="jpath-line" x1="628" y1="26" x2="40" y2="100"/><circle class="jpath-stop" cx="40" cy="26" r="14"/><text class="jpath-num" x="40" y="30" text-anchor="middle">1</text><text class="jpath-role" x="40" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="124" cy="26" r="14"/><text class="jpath-num" x="124" y="30" text-anchor="middle">2</text><text class="jpath-role" x="124" y="58" text-anchor="middle">button</text><circle class="jpath-stop" cx="208" cy="26" r="14"/><text class="jpath-num" x="208" y="30" text-anchor="middle">3</text><text class="jpath-role" x="208" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="292" cy="26" r="14"/><text class="jpath-num" x="292" y="30" text-anchor="middle">4</text><text class="jpath-role" x="292" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="376" cy="26" r="14"/><text class="jpath-num" x="376" y="30" text-anchor="middle">5</text><text class="jpath-role" x="376" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="460" cy="26" r="14"/><text class="jpath-num" x="460" y="30" text-anchor="middle">6</text><text class="jpath-role" x="460" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="544" cy="26" r="14"/><text class="jpath-num" x="544" y="30" text-anchor="middle">7</text><text class="jpath-role" x="544" y="58" text-anchor="middle">link</text><circle class="jpath-stop" cx="628" cy="26" r="14"/><text class="jpath-num" x="628" y="30" text-anchor="middle">8</text><text class="jpath-role" x="628" y="58" text-anchor="middle">link</text><circle class="jpath-goal" cx="40" cy="100" r="19"/><circle class="jpath-stop" cx="40" cy="100" r="14"/><text class="jpath-num" x="40" y="104" text-anchor="middle">9</text><text class="jpath-role" x="40" y="132" text-anchor="middle">link</text><text class="jpath-mark" x="40" y="146" text-anchor="middle">goal</text></svg></div>
+          
+          <details class="more">
+            <summary>What the screen reader announced (9 stops)</summary>
+            <ol class="stops"><li><span><span class="role">link</span>Savings offers</span></li><li><span><span class="role">button</span>Card offers</span></li><li><span><span class="role">link</span>Loan offers</span></li><li><span><span class="role">link</span>Rates</span></li><li><span><span class="role">link</span>Branches</span></li><li><span><span class="role">link</span>Deposits</span></li><li><span><span class="role">link</span>Insurance</span></li><li><span><span class="role">link</span>Menu item</span></li><li><span><span class="role">link</span>Log in <strong class="stop-mark">(goal reached)</strong></span></li></ol>
+            
+          </details>
+          
+        </li>
+      
+      </ol>
+      
+
+      <h3 class="sub" id="findings-S-4037441f92">Findings by rule</h3>
+      
+      
+      <div class="ftools" data-enhance data-filter="S-4037441f92" hidden>
+        <fieldset>
+          <legend>Show</legend>
+          <label class="chip"><input type="checkbox" value="violation" checked>Violations <span class="num">(16)</span></label><label class="chip"><input type="checkbox" value="needs_review" checked>Needs review <span class="num">(9)</span></label><label class="chip"><input type="checkbox" value="advisory" checked>Advisory <span class="num">(4)</span></label>
+        </fieldset>
+        <div class="btn-row">
+          <button type="button" class="btn" data-action="expand">Expand all</button>
+          <button type="button" class="btn" data-action="collapse">Collapse all</button>
+        </div>
+        <p class="fstatus" role="status" aria-live="polite"></p>
+      </div>
+      <div class="findings">
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">image-alt</span>
+              <span class="muted">WCAG 1.1.1</span>
+            </span>
+            <span class="f-count">3 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Images must have alternative text</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Blind people using screen readers, who hear nothing useful for this content.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Add alt text that says what the image shows, or alt=&#34;&#34; if it is decoration.</p>
+            <ul class="sc-list">
+              <li>1.1.1 Non-text Content · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>img</code><button type="button" class="copy" data-copy="img" data-enhance hidden>Copy<span class="visually-hidden"> selector img</span></button>
+                
+              </div>
+              <pre><code>&lt;img src=&#34;logo.png&#34; width=&#34;120&#34; height=&#34;40&#34;&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Give the image a text alternative that says what it shows or does.</p>
+                <div class="fix-code"><code>alt=&#34;[describe the image, or use empty alt if decorative]&#34;</code><button type="button" class="copy" data-copy="alt=&#34;[describe the image, or use empty alt if decorative]&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;img src=&#34;logo.png&#34; width=&#34;120&#34; height=&#34;40&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add alt=&#34;[describe the image, or use empty alt if decorative]&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;img src=&#34;logo.png&#34; width=&#34;120&#34; height=&#34;40&#34;<ins><span class="visually-hidden">added: </span> alt=&#34;[describe the image, or use empty alt if decorative]&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked image-alt on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-529fe581b2</span>
+                <code>img</code><button type="button" class="copy" data-copy="img" data-enhance hidden>Copy<span class="visually-hidden"> selector img</span></button>
+                
+              </div>
+              <pre><code>&lt;img src=&#34;offer.png&#34; width=&#34;300&#34; height=&#34;100&#34;&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Give the image a text alternative that says what it shows or does.</p>
+                <div class="fix-code"><code>alt=&#34;[describe the image, or use empty alt if decorative]&#34;</code><button type="button" class="copy" data-copy="alt=&#34;[describe the image, or use empty alt if decorative]&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;img src=&#34;offer.png&#34; width=&#34;300&#34; height=&#34;100&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add alt=&#34;[describe the image, or use empty alt if decorative]&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;img src=&#34;offer.png&#34; width=&#34;300&#34; height=&#34;100&#34;<ins><span class="visually-hidden">added: </span> alt=&#34;[describe the image, or use empty alt if decorative]&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked image-alt on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-ab24f9539f</span>
+                <code>iframe | img</code><button type="button" class="copy" data-copy="iframe | img" data-enhance hidden>Copy<span class="visually-hidden"> selector iframe | img</span></button>
+                
+              </div>
+              <pre><code>&lt;img src=&#34;chart.png&#34; width=&#34;200&#34; height=&#34;80&#34;&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge status-muted">Not verified</span></div>
+                <p>Give the image a text alternative that says what it shows or does.</p>
+                <div class="fix-code"><code>alt=&#34;[describe the image, or use empty alt if decorative]&#34;</code><button type="button" class="copy" data-copy="alt=&#34;[describe the image, or use empty alt if decorative]&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                <p class="note">Element is inside an iframe or shadow DOM; fix not auto-verified.</p>
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">label</span>
+              <span class="muted">WCAG 4.1.2</span>
+            </span>
+            <span class="f-count">2 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Form elements must have labels</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader and voice-control users, who are not told what this control is or does.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the form field a visible label linked to it.</p>
+            <ul class="sc-list">
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>input[name=&#34;aadhaar_last4&#34;]</code><button type="button" class="copy" data-copy="input[name=&#34;aadhaar_last4&#34;]" data-enhance hidden>Copy<span class="visually-hidden"> selector input[name=&#34;aadhaar_last4&#34;]</span></button>
+                
+              </div>
+              <pre><code>&lt;input type=&#34;text&#34; name=&#34;aadhaar_last4&#34;&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Associate a visible &lt;label for=…&gt; with the field (preferred); aria-label shown as a minimal fix.</p>
+                <div class="fix-code"><code>aria-label=&#34;Aadhaar last4&#34;</code><button type="button" class="copy" data-copy="aria-label=&#34;Aadhaar last4&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;input type=&#34;text&#34; name=&#34;aadhaar_last4&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add aria-label=&#34;Aadhaar last4&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;input type=&#34;text&#34; name=&#34;aadhaar_last4&#34;<ins><span class="visually-hidden">added: </span> aria-label=&#34;Aadhaar last4&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked label on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-4dba518027</span>
+                <code>#blank</code><button type="button" class="copy" data-copy="#blank" data-enhance hidden>Copy<span class="visually-hidden"> selector #blank</span></button>
+                
+              </div>
+              <pre><code>&lt;input id=&#34;blank&#34; type=&#34;text&#34; placeholder=&#34; &#34;&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Associate a visible &lt;label for=…&gt; with the field (preferred); aria-label shown as a minimal fix.</p>
+                <div class="fix-code"><code>aria-label=&#34;Blank&#34;</code><button type="button" class="copy" data-copy="aria-label=&#34;Blank&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;input id=&#34;blank&#34; type=&#34;text&#34; placeholder=&#34; &#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add aria-label=&#34;Blank&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;input id=&#34;blank&#34; type=&#34;text&#34; placeholder=&#34; &#34;<ins><span class="visually-hidden">added: </span> aria-label=&#34;Blank&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked label on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">button-name</span>
+              <span class="muted">WCAG 4.1.2</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Buttons must have discernible text</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader and voice-control users, who are not told what this control is or does.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the button text, or an aria-label if it shows only an icon.</p>
+            <ul class="sc-list">
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>.icon-search</code><button type="button" class="copy" data-copy=".icon-search" data-enhance hidden>Copy<span class="visually-hidden"> selector .icon-search</span></button>
+                
+              </div>
+              <pre><code>&lt;button class=&#34;icon-search&#34;&gt;&lt;svg width=&#34;16&#34; height=&#34;16&#34; aria-hidden=&#34;true&#34;&gt;&lt;circle cx=&#34;8&#34; cy=&#34;8&#34; r=&#34;6&#34;&gt;&lt;/circle&gt;&lt;/svg&gt;&lt;/button&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Give the control a name that a screen reader can announce.</p>
+                <div class="fix-code"><code>aria-label=&#34;Search&#34;</code><button type="button" class="copy" data-copy="aria-label=&#34;Search&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;button class=&#34;icon-search&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add aria-label=&#34;Search&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;button class=&#34;icon-search&#34;<ins><span class="visually-hidden">added: </span> aria-label=&#34;Search&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked button-name on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">DOC-TEXT</span>
+              <span class="muted">WCAG 1.1.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">PDF has no extractable text (likely a scanned image). A screen reader reads nothing.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Blind people, whose screen reader finds no text in a scanned document.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Publish the document with real text (not a scan), or run OCR and check the result.</p>
+            <ul class="sc-list">
+              <li>1.1.1 Non-text Content · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                
+                
+              </div>
+              <pre><code>&lt;a href=&#34;[address removed]&#34;&gt;PDF, 1 page(s)&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">IN-CAPTCHA-01</span>
+              <span class="muted">WCAG 1.1.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Image CAPTCHA with no non-visual alternative (no audio or other option found in the same form). Blind users cannot pass this step. WCAG 1.1.1 requires a text alternative describing the purpose AND an alternative form of CAPTCHA.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Blind people, who cannot read the image and are given no audio or other way through.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Offer an audio CAPTCHA or another non-visual way to pass, in the same form.</p>
+            <ul class="sc-list">
+              <li>1.1.1 Non-text Content · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">signup</span>
+                <code>#captchaImg</code><button type="button" class="copy" data-copy="#captchaImg" data-enhance hidden>Copy<span class="visually-hidden"> selector #captchaImg</span></button>
+                
+              </div>
+              <pre><code>&lt;img id=&#34;captchaImg&#34; src=&#34;captcha.png&#34; alt=&#34;CAPTCHA image&#34; width=&#34;150&#34; height=&#34;50&#34;&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">JRN-REACH</span>
+              <span class="muted">WCAG 2.1.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Mouse users can use &#39;Login&#39; but keyboard and screen-reader users cannot reach it.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> People who use only a keyboard or a screen reader: they cannot reach this control at all.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Use a real link or button (or add tabindex=&#34;0&#34; and keyboard handling) so Tab reaches it.</p>
+            <ul class="sc-list">
+              <li>2.1.1 Keyboard · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                
+                
+              </div>
+              <pre><code>&lt;div class=&#34;fake-btn&#34; onclick=&#34;location.href=&#39;clean.html&#39;&#34;&gt;Login&lt;/div&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">JRN-TRAP</span>
+              <span class="muted">WCAG 2.1.2</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Keyboard focus cannot move past this element.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Keyboard users, who get stuck and cannot move past this element.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Let Tab and Shift+Tab move focus out of the element.</p>
+            <ul class="sc-list">
+              <li>2.1.2 No Keyboard Trap · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-24dceb42fe</span>
+                <code>#dob</code><button type="button" class="copy" data-copy="#dob" data-enhance hidden>Copy<span class="visually-hidden"> selector #dob</span></button>
+                
+              </div>
+              <pre><code>&lt;input id=&#34;dob&#34; type=&#34;text&#34;&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">IN-LANG-01</span>
+              <span class="muted">WCAG 3.1.1, 3.1.2</span>
+            </span>
+            <span class="f-count">3 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Devanagari text (&#34;<span lang="hi">नमस्ते! हमारी सेवाओं में आपका स्वागत है।</span>&#34;) is marked as lang=&#34;en&#34;. A screen reader will read it with the wrong voice/pronunciation. Mark the element with the correct language, e.g. lang=&#34;hi&#34;.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, whose software reads Hindi, Tamil or other Indian-language text with the wrong voice, so it is hard or impossible to understand.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Mark the passage with its language, for example lang=&#34;hi&#34; for Hindi, on the element around it.</p>
+            <ul class="sc-list">
+              <li>3.1.1 Language of Page · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.3.1.1 (mapped via EN 301 549) · pending verification</li>
+              <li>3.1.2 Language of Parts · Level AA · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.3.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>html &gt; body &gt; main &gt; p:nth-of-type(2)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; p:nth-of-type(2)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; p:nth-of-type(2)</span></button>
+                
+              </div>
+              <pre><code>&lt;p&gt;<span lang="hi">नमस्ते! हमारी सेवाओं में आपका स्वागत है।</span>&lt;/p&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Mark this element with lang=&#34;hi&#34; (confirm the actual language).</p>
+                <div class="fix-code"><code>lang=&#34;hi&#34;</code><button type="button" class="copy" data-copy="lang=&#34;hi&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;p&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add lang=&#34;hi&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;p<ins><span class="visually-hidden">added: </span> lang=&#34;hi&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked IN-LANG-01 on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Confirm the actual language with the content owner</p>
+              </div>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-6acc4b7b00</span>
+                <code>html &gt; body &gt; main &gt; p:nth-of-type(3)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; p:nth-of-type(3)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; p:nth-of-type(3)</span></button>
+                
+              </div>
+              <pre><code>&lt;p&gt;<span lang="ta">வணக்கம், எங்கள் வங்கிக்கு வரவேற்கிறோம்</span>&lt;/p&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Mark this element with lang=&#34;ta&#34; (confirm the actual language).</p>
+                <div class="fix-code"><code>lang=&#34;ta&#34;</code><button type="button" class="copy" data-copy="lang=&#34;ta&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;p&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add lang=&#34;ta&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;p<ins><span class="visually-hidden">added: </span> lang=&#34;ta&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked IN-LANG-01 on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Confirm the actual language with the content owner</p>
+              </div>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-87f698a7db</span>
+                <code>html</code><button type="button" class="copy" data-copy="html" data-enhance hidden>Copy<span class="visually-hidden"> selector html</span></button>
+                
+              </div>
+              <pre><code>&lt;html lang=&#34;en&#34;&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Mark this element with lang=&#34;hi&#34; (confirm the actual language).</p>
+                <div class="fix-code"><code>lang=&#34;hi&#34;</code><button type="button" class="copy" data-copy="lang=&#34;hi&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;html lang=&#34;en&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>replace lang=&#34;en&#34; with lang=&#34;hi&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;html <del><span class="visually-hidden">removed: </span>lang=&#34;en&#34;</del><ins><span class="visually-hidden">added: </span>lang=&#34;hi&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked IN-LANG-01 on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Confirm the actual language with the content owner</p>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">DOC-TAGGED</span>
+              <span class="muted">WCAG 1.3.1</span>
+            </span>
+            <span class="f-count">2 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">PDF is not tagged (no structure tree). Headings, lists, tables and reading order are lost for screen-reader users.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, who cannot tell headings, lists and tables apart in the document.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Export the PDF with tags (structure) turned on.</p>
+            <ul class="sc-list">
+              <li>1.3.1 Info and Relationships · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.3.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                
+                <span>+ same issue on 1 more element</span>
+              </div>
+              <pre><code>&lt;a href=&#34;[address removed]&#34;&gt;PDF, 1 page(s)&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">JRN-NAME</span>
+              <span class="muted">WCAG 4.1.2</span>
+            </span>
+            <span class="f-count">2 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Focus stop #3 is announced as &#39;button&#39; with no name; a screen-reader user hears nothing useful.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, who hear no name for this control.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the control a name: visible text, or aria-label for an icon.</p>
+            <ul class="sc-list">
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>html &gt; body &gt; header &gt; button</code><button type="button" class="copy" data-copy="html &gt; body &gt; header &gt; button" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; header &gt; button</span></button>
+                
+              </div>
+              <pre><code>&lt;button class=&#34;icon-search&#34;&gt;&lt;svg width=&#34;16&#34; height=&#34;16&#34; aria-hidden=&#34;true&#34;&gt;&lt;circle cx=&#34;8&#34; cy=&#34;8&#34; r=&#34;6&#34;&gt;&lt;/circle&gt;&lt;/svg&gt;&lt;/button&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>html &gt; body &gt; main &gt; form &gt; input:nth-of-type(2)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; form &gt; input:nth-of-type(2)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; form &gt; input:nth-of-type(2)</span></button>
+                
+              </div>
+              <pre><code>&lt;input type=&#34;text&#34; name=&#34;aadhaar_last4&#34;&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">color-contrast</span>
+              <span class="muted">WCAG 1.4.3</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Elements must meet minimum color contrast ratio thresholds</p>
+            <p class="plain-line"><strong>Who is affected:</strong> People with low vision or colour blindness, and anyone reading in bright light.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Darken the text or lighten the background until the contrast reaches 4.5:1 (3:1 for large text).</p>
+            <ul class="sc-list">
+              <li>1.4.3 Contrast (Minimum) · Level AA · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.4.3 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>.faint</code><button type="button" class="copy" data-copy=".faint" data-enhance hidden>Copy<span class="visually-hidden"> selector .faint</span></button>
+                
+              </div>
+              <pre><code>&lt;p class=&#34;faint&#34;&gt;Interest rates updated today.&lt;/p&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Change text colour #b8b8b8 → #767676 (contrast 1.98:1 → 4.54:1, needs 4.5:1).</p>
+                <div class="fix-code"><code>color: #767676</code><button type="button" class="copy" data-copy="color: #767676" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;p class=&#34;faint&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>set color: #767676 (was #b8b8b8)</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;p class=&#34;faint&#34;<ins><span class="visually-hidden">added: </span> style=&#34;color: #767676&#34;</ins>&gt;</code></pre>
+                  <p class="note">Contrast 1.98:1 before, 4.54:1 after (needs 4.5:1).</p>
+                </div>
+                <p class="note">Re-checked color-contrast on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">frame-title</span>
+              <span class="muted">WCAG 4.1.2</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Frames must have an accessible name</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader and voice-control users, who are not told what this control is or does.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the frame a title that says what it contains.</p>
+            <ul class="sc-list">
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-ab24f9539f</span>
+                <code>iframe</code><button type="button" class="copy" data-copy="iframe" data-enhance hidden>Copy<span class="visually-hidden"> selector iframe</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe src=&#34;frames/calc.html&#34; width=&#34;400&#34; height=&#34;200&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Give the iframe a title describing its content.</p>
+                <div class="fix-code"><code>title=&#34;[describe frame content]&#34;</code><button type="button" class="copy" data-copy="title=&#34;[describe frame content]&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;iframe src=&#34;frames/calc.html&#34; width=&#34;400&#34; height=&#34;200&#34;&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add title=&#34;[describe frame content]&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;iframe src=&#34;frames/calc.html&#34; width=&#34;400&#34; height=&#34;200&#34;<ins><span class="visually-hidden">added: </span> title=&#34;[describe frame content]&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked frame-title on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">document-title</span>
+              <span class="muted">WCAG 2.4.2</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Documents must have &lt;title&gt; element to aid in navigation</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, who hear the title first to know which page or document this is.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the page a title that says what it is.</p>
+            <ul class="sc-list">
+              <li>2.4.2 Page Titled · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.4.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-5ec94c0f92</span>
+                <code>html</code><button type="button" class="copy" data-copy="html" data-enhance hidden>Copy<span class="visually-hidden"> selector html</span></button>
+                
+              </div>
+              <pre><code>&lt;html&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Add a descriptive &lt;title&gt;.</p>
+                <div class="fix-code"><code>[page purpose] – [organisation]</code><button type="button" class="copy" data-copy="[page purpose] – [organisation]" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  
+                  <p class="diff-label">Change</p><p class="diff-change"><code>set the page title to &#34;[page purpose] – [organisation]&#34;</code></p>
+                  
+                  
+                </div>
+                <p class="note">Re-checked document-title on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                <p class="note">Replace the placeholder with real content written by a person.</p>
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">html-has-lang</span>
+              <span class="muted">WCAG 3.1.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">&lt;html&gt; element must have a lang attribute</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, whose software reads the page in the wrong language and voice.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Add the page language to the html element, for example lang=&#34;en&#34;.</p>
+            <ul class="sc-list">
+              <li>3.1.1 Language of Page · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.3.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-5ec94c0f92</span>
+                <code>html</code><button type="button" class="copy" data-copy="html" data-enhance hidden>Copy<span class="visually-hidden"> selector html</span></button>
+                
+              </div>
+              <pre><code>&lt;html&gt;</code></pre>
+              
+              
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  <span class="badge ok">Verified</span></div>
+                <p>Declare the page language on &lt;html&gt;.</p>
+                <div class="fix-code"><code>lang=&#34;en&#34;</code><button type="button" class="copy" data-copy="lang=&#34;en&#34;" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>
+                
+                <div class="fix-diff">
+                  <p class="diff-label">Before</p><pre><code>&lt;html&gt;</code></pre>
+                  <p class="diff-label">Change</p><p class="diff-change"><code>add lang=&#34;en&#34;</code></p>
+                  <p class="diff-label">After (illustration)</p><pre><code>&lt;html<ins><span class="visually-hidden">added: </span> lang=&#34;en&#34;</ins>&gt;</code></pre>
+                  
+                </div>
+                <p class="note">Re-checked html-has-lang on this element: passes. The same check passes after this change was applied to the live page.</p>
+                
+                
+              </div>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">JRN-LABEL</span>
+              <span class="muted">WCAG 2.5.3, 4.1.2</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Reached the element showing &#39;Login&#39; but it is announced as &#39;btn_primary_1&#39; — a screen-reader user would not recognise it.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader and voice-control users, who hear or must say a different name than the one shown.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Make the accessible name start with the visible text.</p>
+            <ul class="sc-list">
+              <li>2.5.3 Label in Name · Level A · WCAG 2.1</li>
+              <li class="derived">IS 17802 9.2.5.3 (mapped via EN 301 549) · pending verification</li>
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-ecc96d7c47</span>
+                <code>html &gt; body &gt; main &gt; button</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; button" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; button</span></button>
+                
+              </div>
+              <pre><code>&lt;button type=&#34;button&#34; aria-label=&#34;btn_primary_1&#34;&gt;Login&lt;/button&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="violation">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon moderate"><svg class="sev-icon sev-moderate" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5"/></svg>Moderate</span>
+              <span class="badge outcome-violation">Violation</span>
+              <span class="rule">DOC-LANG</span>
+              <span class="muted">WCAG 3.1.1</span>
+            </span>
+            <span class="f-count">2 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">PDF does not declare its language, so text may be read with the wrong voice.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, whose software may read the document in the wrong language.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Set the document language in its properties before exporting.</p>
+            <ul class="sc-list">
+              <li>3.1.1 Language of Page · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.3.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                
+                <span>+ same issue on 1 more element</span>
+              </div>
+              <pre><code>&lt;a href=&#34;[address removed]&#34;&gt;PDF, 1 page(s)&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">IN-KYC-01</span>
+              
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Liveness step appears to require blinking. Persons who cannot blink (e.g. some acid-attack survivors, some blind users) were excluded by this; the Supreme Court (Pragya Prasun v. Union of India, 2025) and RBI&#39;s KYC (Second Amendment) Directions, 2025 require alternatives. Check that a non-blink alternative is offered.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> People who cannot blink on request, such as some acid-attack survivors and some blind people.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Offer a liveness check that does not need blinking, as the Supreme Court and RBI require.</p>
+            
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-cdfdb31a62</span>
+                <code>html &gt; body &gt; main &gt; p:nth-of-type(2)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; p:nth-of-type(2)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; p:nth-of-type(2)</span></button>
+                
+              </div>
+              <pre><code>&lt;p&gt;Please blink your eyes twice when the circle turns green.&lt;/p&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon critical"><svg class="sev-icon sev-critical" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 5 5 10 0 5Z"/></svg>Critical</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">aria-valid-attr-value</span>
+              <span class="muted">WCAG 4.1.2</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Needs human review: ARIA attributes must conform to valid values.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader and voice-control users, who are not told what this control is or does.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the ARIA attribute a valid value.</p>
+            <ul class="sc-list">
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-4dba518027</span>
+                <code>#pan</code><button type="button" class="copy" data-copy="#pan" data-enhance hidden>Copy<span class="visually-hidden"> selector #pan</span></button>
+                
+              </div>
+              <pre><code>&lt;input id=&#34;pan&#34; type=&#34;text&#34; aria-labelledby=&#34;pan-label&#34; placeholder=&#34;PAN&#34;&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">frame-title-unique</span>
+              <span class="muted">WCAG 4.1.2</span>
+            </span>
+            <span class="f-count">3 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Needs human review: Frames must have a unique title attribute.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader and voice-control users, who are not told what this control is or does.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Change the element so it meets the WCAG criterion listed; the rule guidance link explains how.</p>
+            <ul class="sc-list">
+              <li>4.1.2 Name, Role, Value · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.4.1.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>.captcha</code><button type="button" class="copy" data-copy=".captcha" data-enhance hidden>Copy<span class="visually-hidden"> selector .captcha</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe class=&#34;captcha&#34; title=&#34;reCAPTCHA&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;304&#34; height=&#34;78&#34; style=&#34;background: #f4f4f4&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>.offpage</code><button type="button" class="copy" data-copy=".offpage" data-enhance hidden>Copy<span class="visually-hidden"> selector .offpage</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe class=&#34;offpage&#34; title=&#34;reCAPTCHA&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;304&#34; height=&#34;78&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>div:nth-child(6) &gt; iframe[title=&#34;reCAPTCHA&#34;][width=&#34;304&#34;][height=&#34;78&#34;]</code><button type="button" class="copy" data-copy="div:nth-child(6) &gt; iframe[title=&#34;reCAPTCHA&#34;][width=&#34;304&#34;][height=&#34;78&#34;]" data-enhance hidden>Copy<span class="visually-hidden"> selector div:nth-child(6) &gt; iframe[title=&#34;reCAPTCHA&#34;][width=&#34;304&#34;][height=&#34;78&#34;]</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe title=&#34;reCAPTCHA&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;304&#34; height=&#34;78&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">bypass</span>
+              <span class="muted">WCAG 2.4.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Needs human review: Page must have means to bypass repeated blocks.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Keyboard and screen-reader users, who must go through every link to reach the content.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Change the element so it meets the WCAG criterion listed; the rule guidance link explains how.</p>
+            <ul class="sc-list">
+              <li>2.4.1 Bypass Blocks · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.4.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-ab24f9539f</span>
+                <code>iframe | html</code><button type="button" class="copy" data-copy="iframe | html" data-enhance hidden>Copy<span class="visually-hidden"> selector iframe | html</span></button>
+                
+              </div>
+              <pre><code>&lt;html lang=&#34;en&#34;&gt;&lt;head&gt;&lt;meta charset=&#34;utf-8&#34;&gt;&lt;title&gt;Calculator&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;img src=&#34;chart.png&#34; width=&#34;200&#34; height=&#34;80&#34;&gt;
+  &lt;p&gt;Monthly EMI: ₹ 4,250&lt;/p&gt;
+
+
+&lt;/body&gt;&lt;/html&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">color-contrast</span>
+              <span class="muted">WCAG 1.4.3</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Needs human review: Elements must meet minimum color contrast ratio thresholds.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> People with low vision or colour blindness, and anyone reading in bright light.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Darken the text or lighten the background until the contrast reaches 4.5:1 (3:1 for large text).</p>
+            <ul class="sc-list">
+              <li>1.4.3 Contrast (Minimum) · Level AA · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.4.3 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>iframe[title=&#34;reCAPTCHA challenge&#34;] | p</code><button type="button" class="copy" data-copy="iframe[title=&#34;reCAPTCHA challenge&#34;] | p" data-enhance hidden>Copy<span class="visually-hidden"> selector iframe[title=&#34;reCAPTCHA challenge&#34;] | p</span></button>
+                
+              </div>
+              <pre><code>&lt;p&gt;I am not a robot (local stand-in for a third-party widget; no network)&lt;/p&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">IN-CAPTCHA-02</span>
+              <span class="muted">WCAG 1.1.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Third-party CAPTCHA widget present. Verify manually that its audio/alternative mode works with a screen reader.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Blind people and people with low vision, if the CAPTCHA&#39;s challenge has no usable alternative.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Check that the CAPTCHA&#39;s audio or accessible mode works with a screen reader, or use one that does.</p>
+            <ul class="sc-list">
+              <li>1.1.1 Non-text Content · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>html &gt; body &gt; main &gt; iframe:nth-of-type(1)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; iframe:nth-of-type(1)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; iframe:nth-of-type(1)</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe class=&#34;captcha&#34; title=&#34;reCAPTCHA&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;304&#34; height=&#34;78&#34; style=&#34;background: #f4f4f4&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon moderate"><svg class="sev-icon sev-moderate" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5"/></svg>Moderate</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">IN-FORM-01</span>
+              <span class="muted">WCAG 3.3.2</span>
+            </span>
+            <span class="f-count">4 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Field labelled only by its placeholder (&#34;PAN number&#34;). The hint disappears while typing; add a persistent visible &lt;label&gt;.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> People with low vision, memory or cognitive disabilities, who lose the hint once they start typing.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Add a visible label that stays in place while typing; keep the placeholder only as an example.</p>
+            <ul class="sc-list">
+              <li>3.3.2 Labels or Instructions · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.3.3.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>html &gt; body &gt; main &gt; form &gt; input:nth-of-type(1)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; form &gt; input:nth-of-type(1)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; form &gt; input:nth-of-type(1)</span></button>
+                
+              </div>
+              <pre><code>&lt;input type=&#34;text&#34; name=&#34;pan_number&#34; placeholder=&#34;PAN number&#34;&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-4dba518027</span>
+                <code>#email</code><button type="button" class="copy" data-copy="#email" data-enhance hidden>Copy<span class="visually-hidden"> selector #email</span></button>
+                
+              </div>
+              <pre><code>&lt;input id=&#34;email&#34; type=&#34;email&#34; placeholder=&#34;Email&#34;&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-4dba518027</span>
+                <code>#phone</code><button type="button" class="copy" data-copy="#phone" data-enhance hidden>Copy<span class="visually-hidden"> selector #phone</span></button>
+                
+              </div>
+              <pre><code>&lt;input id=&#34;phone&#34; type=&#34;tel&#34; placeholder=&#34;Phone&#34;&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-4dba518027</span>
+                <code>#pan</code><button type="button" class="copy" data-copy="#pan" data-enhance hidden>Copy<span class="visually-hidden"> selector #pan</span></button>
+                
+              </div>
+              <pre><code>&lt;input id=&#34;pan&#34; type=&#34;text&#34; aria-labelledby=&#34;pan-label&#34; placeholder=&#34;PAN&#34;&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon moderate"><svg class="sev-icon sev-moderate" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5"/></svg>Moderate</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">IN-OTP-01</span>
+              <span class="muted">WCAG 2.2.1</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Countdown timer detected (OTP/session). WCAG 2.2.1 requires that users can turn off, adjust or extend time limits unless the limit is essential. Check that screen-reader and switch users get a warning and can extend.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users and people with motor or cognitive disabilities, who need more time.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Let users extend or turn off the time limit, and warn screen-reader users before it ends.</p>
+            <ul class="sc-list">
+              <li>2.2.1 Timing Adjustable · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.2.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">signup</span>
+                <code>html &gt; body &gt; main &gt; section &gt; p</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; section &gt; p" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; section &gt; p</span></button>
+                
+              </div>
+              <pre><code>&lt;p&gt;Resend OTP in 00:30&lt;/p&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="needs_review">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon moderate"><svg class="sev-icon sev-moderate" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5"/></svg>Moderate</span>
+              <span class="badge outcome-needs_review">Needs review</span>
+              <span class="rule">JRN-FOCUS</span>
+              <span class="muted">WCAG 2.4.7</span>
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">2 focus stop(s) showed no visible change when focused (outline, shadow, border, background, colour or underline of the element, its parent or grandparent). 1 other stop(s) could not be judged (gone, hidden or in a cross-origin frame). Check that sighted keyboard users can see where focus is.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Sighted keyboard users, who cannot see where they are on the page.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Show a clear focus style, for example an outline, on every focusable element.</p>
+            <ul class="sc-list">
+              <li>2.4.7 Focus Visible · Level AA · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.4.7 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-64f97cfd04</span>
+                <code>#permanent</code><button type="button" class="copy" data-copy="#permanent" data-enhance hidden>Copy<span class="visually-hidden"> selector #permanent</span></button>
+                
+              </div>
+              <pre><code>&lt;a id=&#34;permanent&#34; href=&#34;#c&#34;&gt;Rates&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="advisory">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon serious"><svg class="sev-icon sev-serious" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0 10 10 0 10Z"/></svg>Serious</span>
+              <span class="badge outcome-advisory">Advisory</span>
+              <span class="rule">target-size</span>
+              <span class="muted">WCAG 2.5.8 (2.2)</span>
+            </span>
+            <span class="f-count">2 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Advisory (beyond WCAG 2.1 AA): All touch targets must be 24px large, or leave sufficient space.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> People who rely on assistive technology or a keyboard.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Change the element so it meets the WCAG criterion listed; the rule guidance link explains how.</p>
+            <ul class="sc-list">
+              <li>2.5.8 Target Size (Minimum) · Level AA · WCAG 2.2</li>
+              <li class="derived">IS 17802 9.2.5.8 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>a[href$=&#34;untagged.pdf&#34;]</code><button type="button" class="copy" data-copy="a[href$=&#34;untagged.pdf&#34;]" data-enhance hidden>Copy<span class="visually-hidden"> selector a[href$=&#34;untagged.pdf&#34;]</span></button>
+                
+              </div>
+              <pre><code>&lt;a href=&#34;docs/untagged.pdf&#34;&gt;Account opening form (PDF)&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                <code>a[href$=&#34;scanned.pdf&#34;]</code><button type="button" class="copy" data-copy="a[href$=&#34;scanned.pdf&#34;]" data-enhance hidden>Copy<span class="visually-hidden"> selector a[href$=&#34;scanned.pdf&#34;]</span></button>
+                
+              </div>
+              <pre><code>&lt;a href=&#34;docs/scanned.pdf&#34;&gt;KYC declaration (PDF)&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="advisory">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon minor"><svg class="sev-icon sev-minor" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.75" fill="none" stroke-width="2.5"/></svg>Minor</span>
+              <span class="badge outcome-advisory">Advisory</span>
+              <span class="rule">IN-CAPTCHA-02</span>
+              <span class="muted">WCAG 1.1.1</span>
+            </span>
+            <span class="f-count">4 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">Invisible CAPTCHA frame present: it may show a challenge to some users; check that challenge with a screen reader if it appears.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Blind people and people with low vision, if the CAPTCHA&#39;s challenge has no usable alternative.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Check that the CAPTCHA&#39;s audio or accessible mode works with a screen reader, or use one that does.</p>
+            <ul class="sc-list">
+              <li>1.1.1 Non-text Content · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.1.1.1 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>html &gt; body &gt; main &gt; iframe:nth-of-type(2)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; iframe:nth-of-type(2)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; iframe:nth-of-type(2)</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe title=&#34;reCAPTCHA challenge&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;0&#34; height=&#34;0&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>html &gt; body &gt; main &gt; div:nth-of-type(1) &gt; iframe</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; div:nth-of-type(1) &gt; iframe" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; div:nth-of-type(1) &gt; iframe</span></button>
+                <span>+ same issue on 1 more element</span>
+              </div>
+              <pre><code>&lt;iframe title=&#34;reCAPTCHA&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;304&#34; height=&#34;78&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">P-3b7ed2a7b2</span>
+                <code>html &gt; body &gt; main &gt; iframe:nth-of-type(3)</code><button type="button" class="copy" data-copy="html &gt; body &gt; main &gt; iframe:nth-of-type(3)" data-enhance hidden>Copy<span class="visually-hidden"> selector html &gt; body &gt; main &gt; iframe:nth-of-type(3)</span></button>
+                
+              </div>
+              <pre><code>&lt;iframe class=&#34;offpage&#34; title=&#34;reCAPTCHA&#34; src=&#34;frames/captcha-widget.html&#34; width=&#34;304&#34; height=&#34;78&#34;&gt;&lt;/iframe&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="advisory">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon minor"><svg class="sev-icon sev-minor" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.75" fill="none" stroke-width="2.5"/></svg>Minor</span>
+              <span class="badge outcome-advisory">Advisory</span>
+              <span class="rule">DOC-TITLE</span>
+              <span class="muted">WCAG 2.4.2</span>
+            </span>
+            <span class="f-count">2 instances</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">PDF has no title in its metadata; screen readers announce the file name instead.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Screen-reader users, who hear a file name instead of a title.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Give the document a descriptive title in its properties.</p>
+            <ul class="sc-list">
+              <li>2.4.2 Page Titled · Level A · WCAG 2.0</li>
+              <li class="derived">IS 17802 9.2.4.2 (mapped via EN 301 549) · pending verification</li></ul>
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                
+                <span>+ same issue on 1 more element</span>
+              </div>
+              <pre><code>&lt;a href=&#34;[address removed]&#34;&gt;PDF, 1 page(s)&lt;/a&gt;</code></pre>
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+        <details class="finding" data-outcome="advisory">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon minor"><svg class="sev-icon sev-minor" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.75" fill="none" stroke-width="2.5"/></svg>Minor</span>
+              <span class="badge outcome-advisory">Advisory</span>
+              <span class="rule">IN-STMT-01</span>
+              
+            </span>
+            <span class="f-count">1 instance</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">No link to an accessibility statement/help page found on the home page. Users with disabilities need to know how to report barriers and get assisted service.</p>
+            <p class="plain-line"><strong>Who is affected:</strong> Disabled people who need to report a barrier or ask for assisted service.</p>
+            <p class="plain-line"><strong>How to fix:</strong> Link an accessibility statement from the home page, with a way to report barriers.</p>
+            
+            
+            
+            <div class="ev">
+              <div class="ev-where">
+                <span class="page-label">home</span>
+                
+                
+              </div>
+              
+              
+            </div>
+            
+            
+          </div>
+        </details>
+      
+      </div>
+      
+      <a class="to-top" href="#main">Back to top</a>
+    </section>
+    
+
+    <section class="section" id="method" aria-labelledby="h-method">
+      <h2 id="h-method">Method and limitations</h2>
+      <p class="section-lede">How these results were produced, and what they can and cannot tell you.</p>
+      <details class="fold"><summary>Show the method and its limits</summary><div class="fold-body">
+      <div class="method">
+        <div class="card"><h3>Automated WCAG rules</h3><p>axe-core 4.13.0 with the WCAG 2.1 A and AA tags. WCAG 2.2 and best-practice rules are reported as advisory and never counted as violations.</p></div>
+        <div class="card"><h3>India-specific checks</h3><p>Indic-script language marking, image CAPTCHA alternatives, blink-based liveness steps, OTP timers, placeholder-only labels and the accessibility statement (rules IN-*).</p></div>
+        <div class="card"><h3>Keyboard journeys</h3><p>Tab key only, reading the role and name Chromium exposes to screen readers. The agent never types, presses Enter or submits a form.</p></div>
+        <div class="card"><h3>Documents</h3><p>Linked PDFs on the same site are checked for tags, extractable text, language and title. Tag quality and reading order need human review.</p></div>
+        <div class="card"><h3>Verified fixes</h3><p>A fix is "verified" only if the same automated check passes after applying it to the live page (then undone). It does not judge whether the content, such as alt text, is good.</p></div>
+        <div class="card"><h3>Scoring</h3><p>Each failed rule multiplies the page score by a penalty that depends on its impact. The site score is the median page score, so one broken page cannot dominate.<br><span class="formula">score = 100 × Π exp(−w / 45)</span></p></div>
+        <div class="card"><h3>Standards</h3><p>WCAG success criteria are mapped to IS 17802 clauses as "9.&lt;criterion&gt;". This mapping is derived and stays labelled "pending verification" until checked against the standard's text.</p></div>
+        <div class="card"><h3>Ethics</h3><p>Public pages only, robots.txt respected, at least 0 s between requests to a host, no forms submitted. Pages behind bot protection are excluded, never worked around.</p></div>
+        <div class="card"><h3>Limits</h3><p>Automated testing finds only part of all barriers. "Needs review" items and testing with persons with disabilities are required for a complete picture. This report is evidence for review, not a compliance certificate.</p></div>
+      </div>
+      </div></details>
+    </section>
+    <section class="section glossary" id="glossary" aria-labelledby="h-glossary">
+  <h2 id="h-glossary">Terms used</h2>
+  <dl class="glossary-list">
+    <div><dt><dfn>WCAG 2.1 AA</dfn></dt><dd>The international accessibility standard (Web Content Accessibility Guidelines, levels A and AA) that Indian rules for websites refer to.</dd></div>
+    <div><dt><dfn>Violation</dfn></dt><dd>A barrier that fails the WCAG 2.1 AA standard.</dd></div>
+    <div><dt><dfn>Needs review</dfn></dt><dd>Something that is often a barrier, but a person must check it: the tool cannot decide alone.</dd></div>
+    <div><dt><dfn>Advisory</dfn></dt><dd>Good practice beyond the standard; not counted as a failure.</dd></div>
+    <div><dt><dfn>Critical</dfn></dt><dd>A barrier that can stop someone finishing a task, such as logging in.</dd></div>
+    <div><dt><dfn>Pages audited</dfn></dt><dd>Pages that loaded and were checked. Pages that failed to load, were disallowed by robots.txt or showed bot protection are not counted; study figures count the original sites only.</dd></div>
+    <div><dt><dfn>Site score</dfn></dt><dd>From 0 to 100: the middle (median) page score of a site; 100 means no WCAG 2.1 AA rule failed on the page.</dd></div>
+    <div><dt><dfn>Keyboard journey</dfn></dt><dd>Reaching a goal such as Login using only the Tab key, as a blind or keyboard-only user would.</dd></div>
+    <div><dt><dfn>Verified fix</dfn></dt><dd>A suggested change the tool applied in the page, re-checked and undone; verified only if the check then passed.</dd></div>
+    <div><dt><dfn>axe-core</dfn></dt><dd>A widely used, free automated accessibility checker; AccessAudit-IN runs it and adds its own checks.</dd></div>
+    <div><dt><dfn>IS 17802</dfn></dt><dd>India&#39;s accessibility standard for ICT products and services. The clause numbers shown are mapped from WCAG via EN 301 549 and are pending verification against the standard&#39;s text.</dd></div>
+    <div><dt><dfn>95% CI</dfn></dt><dd>Confidence interval: the range the true value most likely lies in, given the sample.</dd></div>
+    <div><dt><dfn>Pseudonym</dfn></dt><dd>A code (such as S-…) used instead of a site&#39;s name, so results can be shared without naming it.</dd></div>
+  </dl>
+</section>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div>
+      <h2>About this report</h2>
+      <p>Generated by AccessAudit-IN 0.1.0. Results describe the pages on the date shown and are not a legal finding.</p>
+    </div>
+    <div>
+      <h2>Third-party software</h2>
+      <p>axe-core © Deque Systems, MPL-2.0.</p>
+    </div>
+  </div>
+</footer>
+<script>
+/* AccessAudit-IN report enhancements. Progressive: with JavaScript off every finding is still
+   in the page and the controls below simply stay hidden. No network access, no tracking. */
+(function () {
+  "use strict";
+  var doc = document, root = doc.documentElement;
+
+  // A polite live region for short confirmations ("Copied").
+  var live = doc.createElement("div");
+  live.className = "visually-hidden";
+  live.setAttribute("role", "status");
+  doc.body.appendChild(live);
+  function say(msg) { live.textContent = ""; setTimeout(function () { live.textContent = msg; }, 50); }
+
+  doc.querySelectorAll("[data-enhance]").forEach(function (el) { el.hidden = false; });
+
+  // ---- theme switch: auto (follow the OS) / light / dark, remembered on this device
+  function store(key, val) { try { if (val) localStorage.setItem(key, val); else localStorage.removeItem(key); } catch (e) { /* private mode */ } }
+  var current = root.getAttribute("data-theme") || "auto";
+  doc.querySelectorAll('input[name="aa-theme"]').forEach(function (r) {
+    r.checked = r.value === current;
+    r.addEventListener("change", function () {
+      if (r.value === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", r.value);
+      store("aa-theme", r.value === "auto" ? null : r.value);
+    });
+  });
+
+  // ---- print: open every disclosure so the printout / PDF contains all evidence
+  var reopen = [];
+  window.addEventListener("beforeprint", function () {
+    reopen = [];
+    doc.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; reopen.push(d); });
+  });
+  window.addEventListener("afterprint", function () { reopen.forEach(function (d) { d.open = false; }); reopen = []; });
+  doc.querySelectorAll('[data-action="print"]').forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+
+  // ---- findings filter (per site): outcome checkboxes, expand/collapse all, live count
+  doc.querySelectorAll("[data-filter]").forEach(function (bar) {
+    var list = bar.nextElementSibling;
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.querySelectorAll("details.finding"));
+    var boxes = Array.prototype.slice.call(bar.querySelectorAll('input[type="checkbox"]'));
+    var status = bar.querySelector(".fstatus");
+    function apply() {
+      var on = {};
+      boxes.forEach(function (b) { on[b.value] = b.checked; });
+      var shown = 0;
+      items.forEach(function (d) { var vis = on[d.getAttribute("data-outcome")] !== false; d.hidden = !vis; if (vis) shown++; });
+      status.textContent = "Showing " + shown + " of " + items.length + " rule" + (items.length === 1 ? "" : "s") + ".";
+    }
+    boxes.forEach(function (b) { b.addEventListener("change", apply); });
+    bar.querySelectorAll("[data-action]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var open = btn.getAttribute("data-action") === "expand";
+        items.forEach(function (d) { if (!d.hidden) d.open = open; });
+        say(open ? "All shown rules expanded." : "All rules collapsed.");
+      });
+    });
+    apply();
+  });
+
+  // ---- copy buttons (selector / fix code)
+  function fallbackCopy(text) {
+    var t = doc.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    doc.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = doc.execCommand("copy"); } catch (e) { ok = false; }
+    doc.body.removeChild(t);
+    return ok;
+  }
+  doc.querySelectorAll("button.copy").forEach(function (btn) {
+    var label = btn.firstChild;  // the visible "Copy" text node
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy") || "";
+      function done(ok) {
+        label.nodeValue = ok ? "Copied" : "Copy failed";
+        say(ok ? "Copied to clipboard." : "Could not copy. Select the text and copy it manually.");
+        setTimeout(function () { label.nodeValue = "Copy"; }, 1800);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else { done(fallbackCopy(text)); }
+    });
+  });
+
+  // ---- contents: mark the section currently in view
+  var links = {};
+  doc.querySelectorAll(".toc a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+      var first = null;
+      Object.keys(links).forEach(function (id) { if (!first && visible[id]) first = id; });
+      if (!first) return;
+      Object.keys(links).forEach(function (id) {
+        if (id === first) links[id].setAttribute("aria-current", "true"); else links[id].removeAttribute("aria-current");
+      });
+    }, { rootMargin: "0px 0px -60% 0px" });
+    Object.keys(links).forEach(function (id) { var el = doc.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+
+</script>
+</body>
+</html>

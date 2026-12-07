@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html.j2" %}
+{%- from "_components.html.j2" import site_body -%}
+{% block title %}{{ s.name }}{% endblock %}
+{% block crumb %}{{ s.name|indic }}{% endblock %}
+{% block main %}
+<section class="site site-page" aria-labelledby="h-{{ s.site_id }}">
+  <p class="kicker">Site</p>
+  {{ site_body(s, max_evidence, outcome_labels, hlevel=1) }}
+  <p class="actions"><a class="btn-link" href="/runs/{{ run.run_id }}/findings?site={{ s.site_id|urlencode }}">List every finding for this site</a></p>
+</section>
+{% endblock %}

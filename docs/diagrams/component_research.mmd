@@ -1,0 +1,89 @@
+flowchart LR
+    %% Commands, research and outputs. Arrows are real imports (checked by a test); left to right = who uses whom.
+    subgraph entry["Command line"]
+        cli["cli.py"]
+        script_convert_registers["scripts/convert_registers.py"]
+        script_build_targets["scripts/build_targets.py"]
+        script_targets_from_pages["scripts/targets_from_pages.py"]
+        script_baseline_axe["scripts/baseline_axe.py"]
+        script_make_showcase["scripts/make_showcase.py"]
+        script_make_demo_pdfs["scripts/make_demo_pdfs.py"]
+        script_privacy_scan["scripts/privacy_scan.py (standard library only)"]
+        script_check_tracked["scripts/check_tracked.py (CI guard)"]
+        script_check_test_count["scripts/check_test_count.py (CI guard)"]
+        script_check_commit_messages["scripts/check_commit_messages.py (CI guard, commit-msg hook)"]
+        script_install_hooks["scripts/install_hooks.py (pre-commit and commit-msg hooks)"]
+    end
+    subgraph research["Research"]
+        registers["registers.py (register files to CSV)"]
+        targets["targets.py"]
+        page_finder["page_finder.py (page suggestions)"]
+        validation["validation.py"]
+        study["study.py"]
+        compare["compare.py"]
+        rules_compare["rules_compare.py (rules 1.0 vs 1.1, paired run)"]
+        diff["diff.py"]
+        analysis["analysis.py"]
+    end
+    subgraph outputs["Reports and UI"]
+        report["report.py"]
+        dashboard["dashboard.py"]
+        figures["figures.py"]
+        release_scan["release_scan.py (geo/PII scan of releases)"]
+        numbers["numbers.py (numbers.json: every headline figure)"]
+        labels["labels.py (plain labels, one decimal)"]
+        guidance["guidance.py (who is affected, how to fix, glossary)"]
+        selfcheck["selfcheck.py (generated pages: axe-core, AccessAudit-IN rules, Tab, zoom)"]
+    end
+    subgraph shared["Shared"]
+        store["store.py (SQLite)"]
+        theme["theme.py"]
+        bench["bench.py"]
+        demo_server["demo_server.py"]
+        environment["environment.py (locked versions)"]
+        ruleset["ruleset.py (rules version, R1)"]
+    end
+    cli --> targets
+    cli --> page_finder
+    cli --> validation
+    cli --> study
+    cli --> compare
+    cli --> diff
+    cli --> analysis
+    cli --> report
+    cli --> dashboard
+    cli --> release_scan
+    cli --> selfcheck
+    cli --> figures
+    cli --> bench
+    script_convert_registers --> registers
+    script_build_targets --> targets
+    script_targets_from_pages --> targets
+    script_baseline_axe --> targets
+    script_make_showcase --> store
+    targets --> store
+    page_finder --> store
+    validation --> store
+    analysis --> store
+    dashboard --> store
+    diff --> compare
+    analysis --> diff
+    analysis --> study
+    analysis --> figures
+    figures --> theme
+    report --> theme
+    analysis --> numbers
+    analysis --> labels
+    figures --> labels
+    report --> labels
+    report --> numbers
+    dashboard --> report
+    bench --> demo_server
+    cli --> environment
+    diff --> environment
+    environment --> ruleset
+    numbers --> ruleset
+    cli --> rules_compare
+    rules_compare --> store
+    rules_compare --> ruleset
+    report --> guidance

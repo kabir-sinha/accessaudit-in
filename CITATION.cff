@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use AccessAudit-IN, please cite it using these metadata."
+title: AccessAudit-IN
+type: software
+authors:
+  - given-names: Kabir
+    family-names: Sinha
+version: 0.1.0
+date-released: "2026-11-19"
+abstract: >-
+  AccessAudit-IN audits websites for barriers that affect people who use screen readers, keyboards or zoom. It
+  combines WCAG 2.1 A/AA checks by axe-core with India-specific checks, keyboard-only journeys, PDF checks and fix
+  suggestions verified in the page, and stores the evidence for every finding.
+keywords:
+  - accessibility
+  - WCAG
+  - web audit
+  - India
+references:
+  - type: standard
+    title: Web Content Accessibility Guidelines (WCAG) 2.1
+    authors:
+      - name: World Wide Web Consortium (W3C)
+    year: 2018
+  - type: software
+    title: axe-core
+    version: 4.13.0
+    authors:
+      - name: Deque Systems, Inc.

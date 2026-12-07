@@ -1,0 +1,37 @@
+flowchart LR
+    %% Audit engine: auditor and the modules it uses. Arrows are real imports (checked by a test).
+    %% config is used by almost every module, so it has no arrows.
+    subgraph run["Runs one site"]
+        isolate["isolate.py (one child process per site)"]
+        auditor["auditor.py"]
+    end
+    subgraph checks["Checks"]
+        crawler["crawler.py"]
+        axe_runner["axe_runner.py"]
+        india_rules["india_rules.py"]
+        pagejs["pagejs.py (page scripts with a time limit)"]
+        journey["journey.py"]
+        docs_check["docs_check.py"]
+        fixes["fixes.py"]
+        scoring["scoring.py"]
+    end
+    subgraph data["Data and shared"]
+        wcag["wcag.py"]
+        models["models.py"]
+        store["store.py (SQLite)"]
+        config["config.py (used by most modules)"]
+    end
+    isolate --> auditor
+    auditor --> pagejs
+    auditor --> crawler
+    auditor --> axe_runner
+    auditor --> india_rules
+    auditor --> journey
+    auditor --> docs_check
+    auditor --> fixes
+    auditor --> scoring
+    fixes --> axe_runner
+    fixes --> india_rules
+    axe_runner --> wcag
+    scoring --> models
+    store --> models

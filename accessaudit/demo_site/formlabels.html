@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Bank – KYC details</title>
+<style> body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; margin: 24px; } </style>
+</head>
+<body>
+<main>
+  <h1>KYC details</h1>
+  <!-- Rules 1.1 fixtures for IN-FORM-01 (R1) -->
+  <form action="#" onsubmit="return false">
+    <p><input id="blank" type="text" placeholder=" "></p>                                    <!-- 1.1: not reported -->
+    <p><label for="email"></label><input id="email" type="email" placeholder="Email"></p>    <!-- planted: empty label -->
+    <p><label for="phone" style="display: none">Phone</label>
+       <input id="phone" type="tel" placeholder="Phone"></p>                                  <!-- planted: hidden label -->
+    <p><input id="pan" type="text" aria-labelledby="pan-label" placeholder="PAN"></p>        <!-- planted: broken reference -->
+    <p><span id="name-label">Name as on PAN</span>
+       <input id="name" type="text" aria-labelledby="name-label" placeholder="Full name"></p> <!-- visible: not reported -->
+    <p><label>City <input id="city" type="text" placeholder="City"></label></p>               <!-- wrapping label: not reported -->
+    <p><input id="mobile" type="tel" aria-label="Mobile number" placeholder="Mobile"></p>     <!-- aria-label: not reported, as in 1.0 -->
+    <button type="submit">Save</button>
+  </form>
+</main>
+</body>
+</html>

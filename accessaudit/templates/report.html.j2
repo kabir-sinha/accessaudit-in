@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Accessibility audit report for {{ run.title }}: WCAG 2.1 A/AA, India-specific checks and keyboard journeys.">
+<meta name="generator" content="{{ project.name }} {{ run.tool_version }}">
+<title>{{ run.title }} – Accessibility audit report · {{ project.name }}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%239cc2ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+{{ theme_init }}</script>
+<style>
+{{ css }}
+</style>
+</head>
+<body>
+{%- from "_components.html.j2" import score_meter, sev_bar, svg_defs, sev_legend, site_body, masthead, footer, verdict_box, tiles, sev_icon, glossary -%}
+<a class="skip" href="#main">Skip to main content</a>
+{{ svg_defs() }}
+
+{% call masthead(project, "Accessibility audit report", run.title, "Conformance target: WCAG 2.1 Level A and AA, the version named in SEBI's July 2025 circular and GIGW 3.0.") %}
+      <div><dt>Generated</dt><dd><time datetime="{{ run.generated_iso }}">{{ run.generated }}</time></dd></div>
+      <div><dt>Scope</dt><dd>{{ totals.sites }} site{{ "s" if totals.sites != 1 }} · {{ totals.pages }} page{{ "s" if totals.pages != 1 }} audited</dd></div>
+      <div><dt>Engine</dt><dd>{{ project.name }} {{ run.tool_version }} · axe-core {{ run.axe_version }}</dd></div>
+{% endcall %}
+
+<div class="layout">
+  <div class="toc">
+    <nav aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#verdict-h">In short</a></li>
+        <li><a href="#summary">Summary</a></li>
+        {% if sectors %}<li><a href="#sectors">Sector overview</a></li>{% endif %}
+        {% for s in sites %}<li class="sub"><a href="#site-{{ s.site_id }}">{{ s.name|indic }}</a></li>{% endfor %}
+        <li><a href="#method">Method and limitations</a></li>
+        <li><a href="#glossary">Terms used</a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    {{ verdict_box(verdict) }}
+    {% if named %}<p class="notice" role="note"><strong>Named report.</strong> Real site names and addresses are shown. Do not share this page or its files; the shareable version shows pseudonyms instead.</p>{% else %}<p class="muted pseudo-note">Sites are shown by keyed pseudonyms (S-…) and pages by their role or a keyed pseudonym (P-…); web and e-mail addresses in the evidence are removed.</p>{% endif %}
+
+    <section class="section" id="summary" aria-labelledby="h-summary">
+      <h2 id="h-summary">Summary</h2>
+      <p class="headline">{{ headline }}</p>
+      <p class="defs"><dfn>Site score</dfn>: {{ define["Site score"] }} <dfn>Violation</dfn>: {{ define["Violation"] }} <dfn>Needs review</dfn>: {{ define["Needs review"] }} <dfn>Advisory</dfn>: {{ define["Advisory"] }} See <a href="#glossary">Terms used</a>.</p>
+      {{ tiles(tile_items) }}
+      <p class="muted pages-note"><dfn>Pages audited</dfn>: {{ define["Pages audited"] }}{% if totals.pages_original is not none %} This report also shows replacement sites: {{ totals.pages_original|count("page") }} audited on the original sites.{% endif %}</p>
+      <p class="also">Also found: {{ totals.violations }} violation{{ "s" if totals.violations != 1 }} of WCAG 2.1 AA in all, {{ totals.needs_review }} finding{{ "s" if totals.needs_review != 1 }} that need{{ "s" if totals.needs_review == 1 }} human review and {{ totals.advisory }} advisory finding{{ "s" if totals.advisory != 1 }} beyond the standard.</p>
+
+      <div class="card sev">
+        <h3>Violations by severity</h3>
+        {% if totals.violations %}{{ sev_bar(bar) }}{% endif %}
+        {{ sev_legend(bar) }}
+      </div>
+
+      <h3 class="sub" id="h-sites">Sites</h3>
+      <div class="table-wrap" role="region" aria-labelledby="h-sites" tabindex="0">
+        <table>
+          <caption>Worst first. Site score is the median page score; 100 means no WCAG 2.1 AA rule failed. Counts include keyboard-journey violations.</caption>
+          <thead><tr><th scope="col">Site</th><th scope="col">Sector</th><th scope="col" class="num">Score</th><th scope="col" class="num">Pages</th>
+            <th scope="col" class="num">{{ sev_icon("critical") }}Critical</th><th scope="col" class="num">{{ sev_icon("serious") }}Serious</th><th scope="col" class="num">Pages with critical</th><th scope="col" class="num">Journeys done</th></tr></thead>
+          <tbody>
+          {% for s in sites %}
+            <tr><th scope="row"><a href="#site-{{ s.site_id }}">{{ s.name|indic }}</a></th><td>{{ s.sector|plain }}</td>
+              <td class="num">{{ score_meter(s.summary.site_score) }}</td>
+              <td class="num">{{ s.summary.pages_audited }}</td>
+              <td class="num">{{ s.summary.violations_by_impact.critical }}</td>
+              <td class="num">{{ s.summary.violations_by_impact.serious }}</td>
+              <td class="num">{% if s.summary.pct_pages_with_critical is not none %}{{ s.summary.pct_pages_with_critical|num }}%{% else %}<span class="dash">–</span>{% endif %}</td>
+              <td class="num">{{ s.summary.journeys_completed }} / {{ s.summary.journeys_attempted }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% if sectors %}
+    <section class="section" id="sectors" aria-labelledby="h-sectors">
+      <h2 id="h-sectors">Sector overview</h2>
+      <p class="section-lede">Descriptive figures only. Whether sectors differ is tested separately, following the study protocol planned before data collection.</p>
+      <details class="fold"><summary>Show the sector overview table</summary><div class="fold-body">
+      <div class="table-wrap" role="region" aria-label="Sector overview table" tabindex="0">
+        <table>
+          <caption>Site scores per sector (median and range of site scores; n = sites with at least one audited page).</caption>
+          <thead><tr><th scope="col">Sector</th><th scope="col" class="num">Sites (n)</th><th scope="col" class="num">Median score</th><th scope="col" class="num">Range</th>
+            <th scope="col" class="num">{{ sev_icon("critical") }}Critical violations</th><th scope="col" class="num">Journeys completed</th></tr></thead>
+          <tbody>
+          {% for r in sectors %}
+            <tr><th scope="row">{{ r.sector|plain }}</th><td class="num">{{ r.scored }}{% if r.scored != r.sites %} <span class="muted">of {{ r.sites }}</span>{% endif %}</td>
+              <td class="num">{{ score_meter(r.median) }}</td>
+              <td class="num">{% if r.min is not none %}{{ r.min|num }}–{{ r.max|num }}{% else %}<span class="dash">–</span>{% endif %}</td>
+              <td class="num">{{ r.critical }}</td><td class="num">{{ r.journeys_ok }} / {{ r.journeys }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      </div></details>
+    </section>
+    {% endif %}
+
+    {% for s in sites %}{% set sid = s.site_id %}
+    <section class="site" id="site-{{ sid }}" aria-labelledby="h-{{ sid }}">
+      {{ site_body(s, max_evidence, outcome_labels) }}
+      <a class="to-top" href="#main">Back to top</a>
+    </section>
+    {% endfor %}
+
+    <section class="section" id="method" aria-labelledby="h-method">
+      <h2 id="h-method">Method and limitations</h2>
+      <p class="section-lede">How these results were produced, and what they can and cannot tell you.</p>
+      <details class="fold"><summary>Show the method and its limits</summary><div class="fold-body">
+      <div class="method">
+        <div class="card"><h3>Automated WCAG rules</h3><p>axe-core {{ run.axe_version }} with the WCAG 2.1 A and AA tags. WCAG 2.2 and best-practice rules are reported as advisory and never counted as violations.</p></div>
+        <div class="card"><h3>India-specific checks</h3><p>Indic-script language marking, image CAPTCHA alternatives, blink-based liveness steps, OTP timers, placeholder-only labels and the accessibility statement (rules IN-*).</p></div>
+        <div class="card"><h3>Keyboard journeys</h3><p>Tab key only, reading the role and name Chromium exposes to screen readers. The agent never types, presses Enter or submits a form.</p></div>
+        <div class="card"><h3>Documents</h3><p>Linked PDFs on the same site are checked for tags, extractable text, language and title. Tag quality and reading order need human review.</p></div>
+        <div class="card"><h3>Verified fixes</h3><p>A fix is "verified" only if the same automated check passes after applying it to the live page (then undone). It does not judge whether the content, such as alt text, is good.</p></div>
+        <div class="card"><h3>Scoring</h3><p>Each failed rule multiplies the page score by a penalty that depends on its impact. The site score is the median page score, so one broken page cannot dominate.<br><span class="formula">score = 100 × Π exp(−w / {{ "%g"|format(score_k) }})</span></p></div>
+        <div class="card"><h3>Standards</h3><p>WCAG success criteria are mapped to IS 17802 clauses as "9.&lt;criterion&gt;". This mapping is derived and stays labelled "pending verification" until checked against the standard's text.</p></div>
+        <div class="card"><h3>Ethics</h3><p>Public pages only, robots.txt respected, at least {{ run.delay }} s between requests to a host, no forms submitted. Pages behind bot protection are excluded, never worked around.</p></div>
+        <div class="card"><h3>Limits</h3><p>Automated testing finds only part of all barriers. "Needs review" items and testing with persons with disabilities are required for a complete picture. This report is evidence for review, not a compliance certificate.</p></div>
+      </div>
+      </div></details>
+    </section>
+    {{ glossary() }}
+  </main>
+</div>
+
+{{ footer(project, "Generated by " ~ project.name ~ " " ~ run.tool_version ~ ". Results describe the pages on the date shown and are not a legal finding.") }}
+<script>
+{{ js }}
+</script>
+</body>
+</html>

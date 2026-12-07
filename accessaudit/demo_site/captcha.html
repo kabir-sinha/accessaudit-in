@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Bank – Open an account</title>
+<style> body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; margin: 24px; } </style>
+</head>
+<body>
+<main>
+  <h1>Open an account</h1>
+
+  <form id="f1" action="#" onsubmit="return false" aria-labelledby="h-f1">
+    <h2 id="h-f1">Step 1: verify you are human</h2>
+    <img id="captchaImg" src="captcha.png" alt="CAPTCHA image" width="150" height="50"> <!-- planted: IN-CAPTCHA-01 -->
+    <label for="cap1">Enter the characters shown</label>
+    <input id="cap1" type="text">
+    <button type="submit">Next</button>
+  </form>
+
+  <form id="f2" action="#" onsubmit="return false" aria-labelledby="h-f2">
+    <h2 id="h-f2">Alternative form with audio option (should NOT be flagged)</h2>
+    <img class="captcha" src="captcha2.png" alt="CAPTCHA image" width="150" height="50">
+    <button type="button">Play audio CAPTCHA</button>
+    <label for="cap2">Enter the characters shown or heard</label>
+    <input id="cap2" type="text">
+  </form>
+
+  <section aria-labelledby="h-otp">
+    <h2 id="h-otp">Step 2: OTP</h2>
+    <label for="otp">One-time password</label>
+    <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code">
+    <p>Resend OTP in 00:30</p> <!-- planted: IN-OTP-01 -->
+  </section>
+</main>
+</body>
+</html>

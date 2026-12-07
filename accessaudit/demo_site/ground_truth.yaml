@@ -1,0 +1,64 @@
+# Planted barriers in the demo site. The detection code never reads this file;
+# only `accessaudit bench` does, after the audit, to measure precision/recall.
+#
+# expect:  rule ids that MUST be reported as violation / needs_review on the page
+# absent:  rule ids that must NOT be reported (true negatives that matter)
+pages:
+  index.html:
+    expect: {violation: [image-alt, button-name, label, color-contrast, IN-LANG-01, DOC-TAGGED, DOC-TEXT, DOC-LANG],
+             needs_review: [IN-FORM-01], advisory: [IN-STMT-01]}
+    wcag: {IN-LANG-01: ["3.1.2"]}        # Hindi paragraph in an English page = language of PARTS
+    absent: [IN-CAPTCHA-01, IN-KYC-01]
+  clean.html:
+    expect: {}
+    absent_all_violations: true          # reference page: zero violations of any kind
+    absent: [IN-STMT-01, IN-LANG-01]
+  captcha.html:
+    expect: {violation: [IN-CAPTCHA-01], needs_review: [IN-OTP-01]}
+    absent: [IN-LANG-01]
+    max_count: {IN-CAPTCHA-01: 1}        # the second form has an audio option -> must not be flagged
+  kyc.html:
+    expect: {needs_review: [IN-KYC-01]}
+    absent: [IN-CAPTCHA-01]
+  spa.html:
+    expect: {violation: [image-alt]}
+  iframe.html:
+    expect: {violation: [frame-title, image-alt]}
+  multilang.html:
+    expect: {violation: [IN-LANG-01]}
+    wcag: {IN-LANG-01: ["3.1.2"]}
+    max_count: {IN-LANG-01: 1}           # only the Tamil-under-hi paragraph
+  label.html:
+    expect: {}
+  nolang.html:
+    expect: {violation: [html-has-lang, document-title]}
+    fix_verified: [html-has-lang, document-title]
+  wronglang.html:
+    expect: {violation: [IN-LANG-01]}
+    wcag: {IN-LANG-01: ["3.1.1"]}        # whole page is Hindi but declared English -> language of PAGE
+journeys:
+  - {page: index.html, goal: Login, expect_status: blocked, expect_rule: JRN-REACH}
+  - {page: clean.html, goal: Login, expect_status: completed}
+  - {page: trap.html, goal: Login, expect_status: blocked, expect_rule: JRN-TRAP}
+  - {page: label.html, goal: Login, expect_status: blocked, expect_rule: JRN-LABEL}
+  - {page: login.html, goal: Login, expect_status: completed}
+  - {page: framejourney.html, goal: Login, expect_status: completed}   # tabbing inside an iframe is not a trap
+robots:
+  disallowed: [private/secret.html]
+protection:
+  blocked: [blocked.html]                # WAF "Access Denied" page must be excluded, not audited
+# Rules 1.1 only (R1). The bench audits once with --rules paired: rules 1.0 is checked against everything above
+# (unchanged), rules 1.1 against everything above AND this section.
+#   count:     {rule: {outcome: exact number}}
+#   selectors: {rule: exact set of selectors reported}
+#   message:   phrases the journey finding's message must contain; selector: the element it names
+v1_1:
+  pages:
+    captcha3p.html:
+      count: {IN-CAPTCHA-02: {needs_review: 1, advisory: 4}}   # one visible frame; 0x0, hidden, off-page, transparent
+      absent: [IN-CAPTCHA-01]                                    # the visible frame is reported once, as IN-CAPTCHA-02
+    formlabels.html:
+      selectors: {IN-FORM-01: ["#email", "#phone", "#pan"]}     # empty, hidden, broken; not blank/name/city/mobile
+  journeys:
+    - {page: focus.html, goal: Login, expect_status: completed, expect_rule: JRN-FOCUS, selector: "#permanent",
+       message: ["2 focus stop(s)", "1 other stop(s) could not be judged"]}   # permanent + none flagged; menu not judged

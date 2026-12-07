@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Bank – Offers (rendered by JavaScript)</title>
+<style> body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; margin: 24px; } </style>
+</head>
+<body>
+<main id="app"><h1>Offers</h1><p>Loading…</p></main>
+<script>
+  // planted: image-alt that only exists after JS renders (tests the settle wait)
+  setTimeout(function () {
+    document.getElementById('app').innerHTML =
+      '<h1>Offers</h1><img src="offer.png" width="300" height="100"><p>Zero-fee account for students.</p>';
+  }, 1200);
+</script>
+</body>
+</html>

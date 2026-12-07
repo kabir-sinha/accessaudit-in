@@ -1,0 +1,493 @@
+{
+ "schema": 1,
+ "kind": "analysis",
+ "pseudonymised": true,
+ "run": {
+  "run_id": null,
+  "run_ref": "R-f2a74da125"
+ },
+ "baseline_run": {
+  "run_id": null,
+  "run_ref": "R-8a94934393"
+ },
+ "wave2_run": {
+  "run_id": null,
+  "run_ref": null
+ },
+ "baseline_pages": "matching",
+ "results_db_sha256": "4067fd4d77bcd16cbf03d1dda8265e23a02c2e68e05f9300bb272f95dd1d4baf",
+ "code_commit": "669de3e859a808bad5d5ba408c14835efa9614ab",
+ "rules_version": {
+  "rules_version": "1.0",
+  "rule_versions": {
+   "IN-LANG-01": "1.0",
+   "IN-CAPTCHA-01": "1.0",
+   "IN-CAPTCHA-02": "1.0",
+   "IN-KYC-01": "1.0",
+   "IN-OTP-01": "1.0",
+   "IN-FORM-01": "1.0",
+   "IN-STMT-01": "1.0",
+   "JRN-REACH": "1.0",
+   "JRN-TRAP": "1.0",
+   "JRN-NAME": "1.0",
+   "JRN-LABEL": "1.0",
+   "JRN-FOCUS": "1.0",
+   "DOC-TAGGED": "1.0",
+   "DOC-TEXT": "1.0",
+   "DOC-LANG": "1.0",
+   "DOC-TITLE": "1.0"
+  },
+  "axe_core": "4.13.0",
+  "rules_sha256": "f2a644ac946d",
+  "modules": [
+   "vendor/axe.min.js",
+   "axe_runner.py",
+   "india_rules.py",
+   "journey.py",
+   "docs_check.py",
+   "wcag.py",
+   "scoring.py"
+  ]
+ },
+ "tool_version": "0.1.0",
+ "alpha": 0.05,
+ "figures": {
+  "coverage.sites": {
+   "label": "original sites in the sample",
+   "estimate": 39,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 39,
+   "n_unit": "sites",
+   "ci_method": "count",
+   "unit": "",
+   "note": ""
+  },
+  "coverage.sites_reached": {
+   "label": "sites with at least one audited page",
+   "estimate": 38,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 39,
+   "n_unit": "sites",
+   "ci_method": "count",
+   "unit": "",
+   "note": ""
+  },
+  "coverage.pages_audited": {
+   "label": "pages audited",
+   "estimate": 119,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 125,
+   "n_unit": "pages",
+   "ci_method": "count",
+   "unit": "",
+   "note": ""
+  },
+  "rq1.median_site_score.regulated_finance": {
+   "label": "median site score, regulated finance",
+   "estimate": 71.7,
+   "ci_low": 61.3,
+   "ci_high": 81.1,
+   "n": 21,
+   "n_unit": "sites",
+   "ci_method": "bootstrap",
+   "unit": " / 100",
+   "note": "",
+   "source": {
+    "table": "T1_rq1_finance",
+    "match": {
+     "sector": "regulated_finance",
+     "metric": "median site score (0-100)"
+    }
+   },
+   "sector": "regulated_finance"
+  },
+  "rq1.pages_with_critical.regulated_finance": {
+   "label": "audited pages with a critical violation, regulated finance",
+   "estimate": 47.44,
+   "ci_low": 33.33,
+   "ci_high": 60.76,
+   "n": 21,
+   "n_unit": "sites (78 pages)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T1_rq1_finance",
+    "match": {
+     "sector": "regulated_finance",
+     "metric": "audited pages with a critical violation (%)"
+    }
+   },
+   "sector": "regulated_finance"
+  },
+  "rq1.median_site_score.government": {
+   "label": "median site score, government",
+   "estimate": 49.1,
+   "ci_low": 41.1,
+   "ci_high": 80.1,
+   "n": 9,
+   "n_unit": "sites",
+   "ci_method": "bootstrap",
+   "unit": " / 100",
+   "note": "n = 9 sites, below the protocol's target of 15",
+   "source": {
+    "table": "T1_rq1_finance",
+    "match": {
+     "sector": "government",
+     "metric": "median site score (0-100)"
+    }
+   },
+   "sector": "government"
+  },
+  "rq1.pages_with_critical.government": {
+   "label": "audited pages with a critical violation, government",
+   "estimate": 83.33,
+   "ci_low": 61.9,
+   "ci_high": 100.0,
+   "n": 9,
+   "n_unit": "sites (24 pages)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "n = 9 sites, below the protocol's target of 15",
+   "source": {
+    "table": "T1_rq1_finance",
+    "match": {
+     "sector": "government",
+     "metric": "audited pages with a critical violation (%)"
+    }
+   },
+   "sector": "government"
+  },
+  "rq1.median_site_score.commercial": {
+   "label": "median site score, commercial",
+   "estimate": 70.65,
+   "ci_low": 43.2,
+   "ci_high": 74.3,
+   "n": 8,
+   "n_unit": "sites",
+   "ci_method": "bootstrap",
+   "unit": " / 100",
+   "note": "n = 8 sites, below the protocol's target of 15",
+   "source": {
+    "table": "T1_rq1_finance",
+    "match": {
+     "sector": "commercial",
+     "metric": "median site score (0-100)"
+    }
+   },
+   "sector": "commercial"
+  },
+  "rq1.pages_with_critical.commercial": {
+   "label": "audited pages with a critical violation, commercial",
+   "estimate": 70.59,
+   "ci_low": 40.0,
+   "ci_high": 94.44,
+   "n": 8,
+   "n_unit": "sites (17 pages)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "n = 8 sites, below the protocol's target of 15",
+   "source": {
+    "table": "T1_rq1_finance",
+    "match": {
+     "sector": "commercial",
+     "metric": "audited pages with a critical violation (%)"
+    }
+   },
+   "sector": "commercial"
+  },
+  "rq2.government": {
+   "label": "median site score difference, regulated finance minus government",
+   "estimate": 22.6,
+   "ci_low": -6.8,
+   "ci_high": 32.5,
+   "n": 30,
+   "n_unit": "sites",
+   "ci_method": "bootstrap",
+   "unit": " points",
+   "note": "",
+   "source": {
+    "table": "T2_rq2_sector_tests",
+    "match": {
+     "comparison": "regulated_finance vs government"
+    },
+    "columns": {
+     "estimate": "median_diff"
+    }
+   },
+   "comparison": "regulated_finance vs government",
+   "group_a": "regulated_finance",
+   "group_b": "government",
+   "n_a": 21,
+   "n_b": 9,
+   "median_a": 71.7,
+   "median_b": 49.1,
+   "cliffs_delta": 0.429,
+   "effect": "medium",
+   "p_holm": 0.1398,
+   "significant": false
+  },
+  "rq2.commercial": {
+   "label": "median site score difference, regulated finance minus commercial",
+   "estimate": 1.05,
+   "ci_low": -11.2,
+   "ci_high": 28.75,
+   "n": 29,
+   "n_unit": "sites",
+   "ci_method": "bootstrap",
+   "unit": " points",
+   "note": "",
+   "source": {
+    "table": "T2_rq2_sector_tests",
+    "match": {
+     "comparison": "regulated_finance vs commercial"
+    },
+    "columns": {
+     "estimate": "median_diff"
+    }
+   },
+   "comparison": "regulated_finance vs commercial",
+   "group_a": "regulated_finance",
+   "group_b": "commercial",
+   "n_a": 21,
+   "n_b": 8,
+   "median_a": 71.7,
+   "median_b": 70.65,
+   "cliffs_delta": 0.113,
+   "effect": "negligible",
+   "p_holm": 0.6601,
+   "significant": false
+  },
+  "rq3.rules_checked": {
+   "label": "India rules checked",
+   "estimate": 7,
+   "ci_low": null,
+   "ci_high": null,
+   "n": null,
+   "n_unit": "",
+   "ci_method": "count",
+   "unit": "",
+   "note": ""
+  },
+  "rq3.rules_found": {
+   "label": "India rules found on at least one site",
+   "estimate": 5,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 38,
+   "n_unit": "sites",
+   "ci_method": "count",
+   "unit": "",
+   "note": ""
+  },
+  "rq3.most_common": {
+   "label": "sites with at least one IN-FORM-01 finding",
+   "estimate": 44.74,
+   "ci_low": 30.15,
+   "ci_high": 60.29,
+   "n": 38,
+   "n_unit": "sites",
+   "ci_method": "Wilson",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T3_rq3_india_rules",
+    "match": {
+     "sector": "all",
+     "rule_id": "IN-FORM-01",
+     "outcome": "needs_review",
+     "metric": "sites with at least one finding (%)"
+    }
+   },
+   "rule_id": "IN-FORM-01",
+   "outcome": "needs_review"
+  },
+  "rq3.advisory.IN-STMT-01": {
+   "label": "sites with at least one IN-STMT-01 finding (advisory)",
+   "estimate": 71.05,
+   "ci_low": 55.24,
+   "ci_high": 83.0,
+   "n": 38,
+   "n_unit": "sites",
+   "ci_method": "Wilson",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T3_rq3_india_rules",
+    "match": {
+     "sector": "all",
+     "rule_id": "IN-STMT-01",
+     "outcome": "advisory",
+     "metric": "sites with at least one finding (%)"
+    }
+   },
+   "rule_id": "IN-STMT-01",
+   "outcome": "advisory"
+  },
+  "rq4.journeys_completed": {
+   "label": "keyboard journeys completed",
+   "estimate": 60.0,
+   "ci_low": 48.39,
+   "ci_high": 71.64,
+   "n": 35,
+   "n_unit": "sites (65 journeys)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T4_rq4_journeys",
+    "match": {
+     "sector": "all",
+     "metric": "keyboard journeys completed (%)"
+    }
+   }
+  },
+  "rq4.blocked_on_clean_page": {
+   "label": "blocked keyboard journeys that started on a page axe-core found no critical violation on",
+   "estimate": 12,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 26,
+   "n_unit": "blocked journeys with an audited start page",
+   "ci_method": "count",
+   "unit": "",
+   "note": "",
+   "source": {
+    "table": "T4_rq4_journeys",
+    "match": {
+     "sector": "all",
+     "metric": "blocked journeys whose start page has zero axe critical violations (count)"
+    }
+   }
+  },
+  "rq4.blocked_not_judged": {
+   "label": "blocked keyboard journeys whose start page was not audited",
+   "estimate": 0,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 26,
+   "n_unit": "blocked journeys",
+   "ci_method": "count",
+   "unit": "",
+   "note": "",
+   "source": {
+    "table": "T4_rq4_journeys",
+    "match": {
+     "sector": "all",
+     "metric": "blocked journeys whose start page was not audited (count)"
+    }
+   }
+  },
+  "rq4.blocked_on_clean_page_share": {
+   "label": "blocked journeys on pages axe-core calls clean",
+   "estimate": 46.15,
+   "ci_low": 23.08,
+   "ci_high": 68.0,
+   "n": 21,
+   "n_unit": "sites (26 blocked journeys with an audited start page)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T4_rq4_journeys",
+    "match": {
+     "sector": "all",
+     "metric": "blocked journeys whose start page has zero axe critical violations (% of blocked journeys with an audited start page)"
+    }
+   }
+  },
+  "rq5.fixes_verified": {
+   "label": "suggested fixes that were verified",
+   "estimate": 78.6,
+   "ci_low": 70.14,
+   "ci_high": 88.17,
+   "n": 38,
+   "n_unit": "sites (1458 fixes suggested)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T5_rq5_fix_verification",
+    "match": {
+     "rule_id": "all rules",
+     "metric": "verified / fixes suggested (%)"
+    }
+   }
+  },
+  "baseline.plain_100_ours_finds": {
+   "label": "pages plain axe-core scores 100 where our tool finds violations",
+   "estimate": 12.0,
+   "ci_low": 5.32,
+   "ci_high": 19.8,
+   "n": 36,
+   "n_unit": "sites (100 pages)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T6_baseline",
+    "match": {
+     "part": "pages",
+     "metric": "pages plain axe-core scores 100 where our tool finds violations (%)"
+    }
+   }
+  },
+  "baseline.critical_only_ours": {
+   "label": "pages with a critical violation found only by our tool",
+   "estimate": 11.0,
+   "ci_low": 4.63,
+   "ci_high": 19.15,
+   "n": 36,
+   "n_unit": "sites (100 pages)",
+   "ci_method": "bootstrap",
+   "unit": "%",
+   "note": "",
+   "source": {
+    "table": "T6_baseline",
+    "match": {
+     "part": "pages",
+     "metric": "pages with a critical violation found only by our tool (%)"
+    }
+   }
+  },
+  "baseline.pages_compared": {
+   "label": "pages compared with plain axe-core",
+   "estimate": 100,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 100,
+   "n_unit": "pages",
+   "ci_method": "count",
+   "unit": "",
+   "note": "validity check passed on the pages compared",
+   "source": {
+    "table": "T6_baseline",
+    "match": {
+     "part": "validity",
+     "metric": "shared axe rules give identical results (pages compared)"
+    }
+   }
+  },
+  "baseline.pages_left_out": {
+   "label": "pages left out of the baseline comparison",
+   "estimate": 19,
+   "ci_low": null,
+   "ci_high": null,
+   "n": 119,
+   "n_unit": "pages audited by both",
+   "ci_method": "count",
+   "unit": "",
+   "note": "primary comparison on the matching pages only",
+   "source": {
+    "table": "T6_baseline",
+    "match": {
+     "part": "validity",
+     "metric": "pages left out: shared axe rules differ between the runs"
+    }
+   }
+  }
+ }
+}

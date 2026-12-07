@@ -1,0 +1,241 @@
+{#- Shared UI pieces for every generated page (report and dashboard). -#}
+{#- U4: a severity's shape (critical diamond, serious triangle, moderate disc, minor ring), decorative next to its name. -#}
+{%- macro sev_icon(impact) -%}
+<svg class="sev-icon sev-{{ impact }}" viewBox="0 0 10 10" aria-hidden="true" focusable="false">{% if impact == "critical" %}<path d="M5 0 10 5 5 10 0 5Z"/>{% elif impact == "serious" %}<path d="M5 0 10 10 0 10Z"/>{% elif impact == "moderate" %}<circle cx="5" cy="5" r="5"/>{% else %}<circle cx="5" cy="5" r="3.75" fill="none" stroke-width="2.5"/>{% endif %}</svg>
+{%- endmacro -%}
+{%- macro score_meter(v) -%}
+  {%- if v is not none -%}<span class="scorecell"><svg class="meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter-track" width="100" height="6"/><rect class="meter-fill" width="{{ v }}" height="6"/></svg><span class="num">{{ v|num }}</span></span>
+  {%- else -%}<span class="dash" title="No audited page">–<span class="visually-hidden">no score</span></span>{%- endif -%}
+{%- endmacro -%}
+{#- Severity bar: decorative (the legend states every number). Segments are SVG rects, not inline styles,
+    so pages also work under a strict Content-Security-Policy. Stripe patterns come from svg_defs(). -#}
+{%- macro sev_bar(bar) -%}
+  <svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for b in bar if b.count %}<rect class="seg-{{ b.impact }}" x="{{ b.x }}" width="{{ b.pct }}" height="10"/>{% endfor %}</svg>
+{%- endmacro -%}
+{%- macro svg_defs() -%}
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <pattern id="aa-stripes-serious" width="1.6" height="10" patternUnits="userSpaceOnUse"><rect class="pat-serious" width="1.1" height="10"/><rect class="pat-serious-gap" x="1.1" width="0.5" height="10"/></pattern>
+    <pattern id="aa-stripes-minor" width="1" height="10" patternUnits="userSpaceOnUse"><rect class="pat-minor" width="0.6" height="10"/><rect class="pat-minor-gap" x="0.6" width="0.4" height="10"/></pattern>
+  </defs></svg>
+{%- endmacro -%}
+{%- macro sev_legend(bar) -%}
+  <ul class="legend">{% for b in bar %}<li>{{ sev_icon(b.impact) }}{{ b.impact|capitalize }} <b>{{ b.count }}</b></li>{% endfor %}</ul>
+{%- endmacro -%}
+{%- macro fix_box(f) -%}
+{% if f.fix %}{% set fx = f.fix %}
+              {% set code = (fx.attr ~ '="' ~ fx.value ~ '"') if fx.attr else ((fx.prop ~ ": " ~ fx.value) if fx.prop else (fx.value or "")) %}
+              <div class="fix">
+                <div class="fix-head"><strong>Suggested fix</strong>
+                  {% if fx.verified %}<span class="badge ok">Verified</span>{% else %}<span class="badge status-muted">Not verified</span>{% endif %}</div>
+                <p>{{ fx.explain }}</p>
+                {% if code %}<div class="fix-code"><code>{{ code|indic }}</code><button type="button" class="copy" data-copy="{{ code }}" data-enhance hidden>Copy<span class="visually-hidden"> fix</span></button></div>{% endif %}
+                {% if fx.verified %}{% set d = f|fix_diff %}
+                {% if d %}<div class="fix-diff">
+                  {% if d.before %}<p class="diff-label">Before</p><pre><code>{{ d.before|indic }}</code></pre>{% endif %}
+                  <p class="diff-label">Change</p><p class="diff-change"><code>{{ d.change|indic }}</code></p>
+                  {% if d.parts %}<p class="diff-label">After (illustration)</p><pre><code>{% for t, k in d.parts %}{% if k == "ins" %}<ins><span class="visually-hidden">added: </span>{{ t|indic }}</ins>{% elif k == "del" %}<del><span class="visually-hidden">removed: </span>{{ t|indic }}</del>{% else %}{{ t|indic }}{% endif %}{% endfor %}</code></pre>{% endif %}
+                  {% if fx.ratio_before %}<p class="note">Contrast {{ fx.ratio_before }}:1 before, {{ fx.ratio_after }}:1 after (needs {{ fx.ratio_needed }}:1).</p>{% endif %}
+                </div>{% endif %}
+                <p class="note">Re-checked {{ f.rule_id }} on this element: passes. The same check passes after this change was applied to the live page.</p>
+                {% elif fx.verify_note %}<p class="note">{{ fx.verify_note }}</p>{% endif %}
+                {% if fx.needs_human_content %}<p class="note">{% set hn = fx.human_note or "Replace the placeholder with real content written by a person." %}{{ hn[:1]|upper }}{{ hn[1:] }}</p>{% endif %}
+              </div>
+              {% endif %}
+{%- endmacro -%}
+{%- macro evidence(f, dupes=0) -%}
+            <div class="ev">
+              <div class="ev-where">
+                {{ f.url|pagelink }}
+                {% if f.selector %}<code>{{ f.selector }}</code><button type="button" class="copy" data-copy="{{ f.selector }}" data-enhance hidden>Copy<span class="visually-hidden"> selector {{ f.selector }}</span></button>{% endif %}
+                {% if dupes %}<span>+ same issue on {{ dupes }} more element{{ "s" if dupes != 1 }}</span>{% endif %}
+              </div>
+              {% if f.snippet %}<pre><code>{{ f.snippet|indic }}</code></pre>{% endif %}
+              {{ fix_box(f) }}
+            </div>
+{%- endmacro -%}
+{%- macro journey_card(j, hlevel=4) -%}
+        <li class="card journey {{ j.status }}">
+          <div class="journey-top">
+            <h{{ hlevel }}>{{ j.goal|indic }}</h{{ hlevel }}>
+            <span class="badge {{ 'ok' if j.status == 'completed' else j.status }}">{{ j.status_label }}</span>
+            <span class="where">from {{ j.url|pagelink }} · {{ j.tabs_used }} Tab press{{ "es" if j.tabs_used != 1 }}</span>
+          </div>
+          <p class="reason">{{ j.reason|indic }}</p>
+          {% if j.path_svg %}<div class="jpath-wrap">{{ j.path_svg }}</div>{% endif %}
+          {% if j.steps %}
+          <details class="more">
+            <summary>What the screen reader announced ({{ j.steps|length }} stop{{ "s" if j.steps|length != 1 }})</summary>
+            <ol class="stops">{% for st in j.steps %}<li><span><span class="role">{{ st.role or "unknown role" }}</span>{{ (st.name or "(no name)")|indic }}{% if j.path and j.path.stop == loop.index %} <strong class="stop-mark">({{ j.path.text }})</strong>{% endif %}</span></li>{% endfor %}</ol>
+            {% if j.path and not j.path.stop %}<p class="stops-end"><strong>{{ j.path.text[:1]|upper }}{{ j.path.text[1:] }}.</strong></p>{% endif %}
+          </details>
+          {% endif %}
+        </li>
+{%- endmacro -%}
+{%- macro finding_group(g, max_evidence) -%}
+        <details class="finding" data-outcome="{{ g.outcome }}">
+          <summary>
+            <span class="f-title">
+              <span class="badge has-icon {{ g.impact }}">{{ sev_icon(g.impact) }}{{ g.impact|capitalize }}</span>
+              <span class="badge outcome-{{ g.outcome }}">{{ g.outcome_label }}</span>
+              <span class="rule">{{ g.rule_id }}</span>
+              {% if g.wcag %}<span class="muted">WCAG {{ g.wcag|wcag_list }}</span>{% endif %}
+            </span>
+            <span class="f-count">{{ g.count }} instance{{ "s" if g.count != 1 }}</span>
+          </summary>
+          <div class="f-body">
+            <p class="msg">{{ g.message|indic }}</p>
+            <p class="plain-line"><strong>Who is affected:</strong> {{ g.rule_id|who(g.wcag) }}</p>
+            <p class="plain-line"><strong>How to fix:</strong> {{ g.rule_id|how }}</p>
+            {% if g.wcag_refs %}<ul class="sc-list">{% for r in g.wcag_refs %}
+              <li>{{ r.sc }} {{ r.title }} · Level {{ r.level }} · WCAG {{ r.version }}</li>
+              <li class="derived">IS 17802 {{ r.is17802_ref }} (mapped via EN 301 549) · pending verification</li>{% endfor %}</ul>{% endif %}
+            {% if g.help_url %}<p><a href="{{ g.help_url }}">Rule guidance for {{ g.rule_id }}</a></p>{% endif %}
+            {% for u in g.shown[:max_evidence] %}{% set f = u.f %}
+            {{ evidence(u.f, u.dupes) }}
+            {% endfor %}
+            {% if g.shown|length > max_evidence %}<p class="muted">… and {{ (g.shown|length - max_evidence)|count("more distinct case") }}, kept in the full results.</p>{% endif %}
+          </div>
+        </details>
+{%- endmacro -%}
+{#- One site: header with score ring, pages table, keyboard journeys and findings by rule. -#}
+{%- macro site_body(s, max_evidence, outcome_labels, hlevel=2) -%}
+{%- set sid = s.site_id -%}
+      <div class="card site-head">
+        {% set sc = s.summary.site_score %}
+        <div class="ring{% if sc is none %} none{% endif %}">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+            {% if sc is not none and sc > 0 %}<circle class="value" cx="60" cy="60" r="52" fill="none" stroke-width="10" pathLength="100" stroke-dasharray="{{ sc }} 100"/>{% endif %}
+          </svg>
+          <p class="label">{% if sc is not none %}<b>{{ sc|num }}</b><span>out of 100</span>{% else %}<b>No score</b><span>no page audited</span>{% endif %}</p>
+        </div>
+        <div>
+          <h{{ hlevel }} id="h-{{ sid }}">{{ s.name|indic }}</h{{ hlevel }}>
+          <span class="sector">Sector: {{ s.sector|plain }}</span>
+          <ul class="facts">
+            <li><b>{{ s.summary.pages_audited }}</b> {{ "page" if s.summary.pages_audited == 1 else "pages" }} audited</li>
+            {% if s.summary.pages_skipped_robots %}<li><b>{{ s.summary.pages_skipped_robots }}</b> skipped by robots.txt</li>{% endif %}
+            {% if s.summary.pages_blocked_by_protection %}<li><b>{{ s.summary.pages_blocked_by_protection }}</b> excluded (bot protection)</li>{% endif %}
+            {% if s.summary.pages_failed_to_load %}<li><b>{{ s.summary.pages_failed_to_load }}</b> failed to load</li>{% endif %}
+            <li><b>{{ s.summary.findings_by_outcome.violation }}</b> {{ "violation" if s.summary.findings_by_outcome.violation == 1 else "violations" }}</li>
+            <li><b>{{ s.summary.journeys_completed }} / {{ s.summary.journeys_attempted }}</b> {{ "journey" if s.summary.journeys_attempted == 1 else "journeys" }} completed</li>
+          </ul>
+          {% if s.summary.findings_by_outcome.violation %}<div class="site-bar">{{ sev_bar(s.bar) }}</div>
+          {{ sev_legend(s.bar) }}{% endif %}
+        </div>
+      </div>
+
+      {% if s.page_rows %}
+      <h{{ hlevel + 1 }} class="sub" id="pages-{{ sid }}">Pages</h{{ hlevel + 1 }}>
+      <div class="table-wrap" role="region" aria-label="Pages of {{ s.name }}" tabindex="0">
+        <table>
+          <caption>Every page the crawler visited, with its score and finding counts.</caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">Status</th><th scope="col" class="num">Score</th><th scope="col" class="num">Violations</th><th scope="col" class="num">Needs review</th></tr></thead>
+          <tbody>
+          {% for p in s.page_rows %}
+            <tr><td class="url">{{ p.url|pagelink }}{% if p.title %}<br><span class="muted">{{ p.title|indic }}</span>{% endif %}{% for n in p.notes %}<br><span class="muted page-note"><strong>Note:</strong> {{ n }}</span>{% endfor %}</td>
+              <td>{% if p.status == "ok" %}{{ p.status_label }}{% else %}<span class="badge status-muted">{{ p.status_label }}</span>{% endif %}</td>
+              <td class="num">{{ score_meter(p.score) }}</td>
+              <td class="num">{{ p.violations if p.status == "ok" else "–" }}</td>
+              <td class="num">{{ p.needs_review if p.status == "ok" else "–" }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if s.journeys %}
+      <h{{ hlevel + 1 }} class="sub">Keyboard journeys</h{{ hlevel + 1 }}>
+      <p class="section-lede">Can a keyboard or screen-reader user reach the goal by pressing Tab only? At every stop the role and name a screen reader would announce are recorded.</p>
+      <ol class="journeys">
+      {% for j in s.journeys %}
+        {{ journey_card(j, hlevel + 2) }}
+      {% endfor %}
+      </ol>
+      {% endif %}
+
+      <h{{ hlevel + 1 }} class="sub" id="findings-{{ sid }}">Findings by rule</h{{ hlevel + 1 }}>
+      {% set groups = s.groups %}
+      {% if not groups %}
+      <p class="card empty">No findings on the audited pages.</p>
+      {% else %}
+      <div class="ftools" data-enhance data-filter="{{ sid }}" hidden>
+        <fieldset>
+          <legend>Show</legend>
+          {% for o, n in s.outcome_counts.items() if n %}<label class="chip"><input type="checkbox" value="{{ o }}" checked>{{ outcome_labels[o] }} <span class="num">({{ n }})</span></label>{% endfor %}
+        </fieldset>
+        <div class="btn-row">
+          <button type="button" class="btn" data-action="expand">Expand all</button>
+          <button type="button" class="btn" data-action="collapse">Collapse all</button>
+        </div>
+        <p class="fstatus" role="status" aria-live="polite"></p>
+      </div>
+      <div class="findings">
+      {% for g in groups %}
+        {{ finding_group(g, max_evidence) }}
+      {% endfor %}
+      </div>
+      {% endif %}
+{%- endmacro -%}
+{#- Masthead shared by every generated page: brand, theme switch, title, page-specific metadata (via caller). -#}
+{%- macro masthead(project, eyebrow, title, subtitle, tag="Independent accessibility audit") -%}
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brandbar">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".14"/><rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="currentColor" opacity=".45"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--masthead-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>{{ project.name }}</span><span class="brand-tag">{{ tag }}</span>
+      </div>
+      <div class="toolbar" data-enhance hidden>
+        <fieldset class="seg">
+          <legend>Colour theme</legend>
+          {% for v, l in [("auto", "Auto"), ("light", "Light"), ("dark", "Dark")] %}<label><input type="radio" name="aa-theme" value="{{ v }}"{% if v == "auto" %} checked{% endif %}>{{ l }}</label>{% endfor %}
+        </fieldset>
+        <button type="button" class="btn-ghost" data-action="print">Print or save as PDF</button>
+      </div>
+    </div>
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h1>{{ title|indic }}</h1>
+    <p class="subtitle">{{ subtitle }}</p>
+    <dl class="meta">
+{{ caller() }}    </dl>
+  </div>
+</header>
+{%- endmacro -%}
+{%- macro footer(project, about) -%}
+<footer class="foot">
+  <div class="foot-inner">
+    <div>
+      <h2>About this report</h2>
+      <p>{{ about }}</p>
+    </div>
+    <div>
+      <h2>Third-party software</h2>
+      <p>axe-core © Deque Systems, MPL-2.0.</p>
+    </div>
+  </div>
+</footer>
+{%- endmacro -%}
+{#- U1: three plain-language sentences (what was tested, the main result, what it means), written from numbers.json. -#}
+{%- macro glossary(hlevel=2) -%}
+<section class="section glossary" id="glossary" aria-labelledby="h-glossary">
+  <h{{ hlevel }} id="h-glossary">Terms used</h{{ hlevel }}>
+  <dl class="glossary-list">{% for term, text in glossary_terms %}
+    <div><dt><dfn>{{ term }}</dfn></dt><dd>{{ text }}</dd></div>{% endfor %}
+  </dl>
+</section>
+{%- endmacro -%}
+{%- macro verdict_box(sentences) -%}
+    <section class="card verdict" aria-labelledby="verdict-h">
+      <h2 id="verdict-h">In short</h2>
+      {% for s in sentences %}<p>{{ s }}</p>{% endfor %}
+    </section>
+{%- endmacro -%}
+{#- U2: three or four headline tiles from numbers.json, each with one plain line saying what it means. -#}
+{%- macro tiles(items) -%}
+      <ul class="kpis tiles">
+        {% for t in items %}<li class="card kpi{% if t.critical %} is-critical{% endif %}"><span class="k">{% if t.critical %}{{ sev_icon("critical") }}{% endif %}{{ t.label }}</span><span class="v">{% if t.small and t.small.strip().startswith("/") %}<span class="nowrap">{{ t.value }}<small>{{ t.small }}</small></span>{% else %}{{ t.value }}{% if t.small %}<small>{{ t.small }}</small>{% endif %}{% endif %}</span><span class="meaning">{{ t.meaning }}</span>{% if t.detail %}<span class="detail">{{ t.detail }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+{%- endmacro -%}
+

@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html.j2" %}
+{% block title %}Findings{% endblock %}
+{% block main %}
+<section class="section" aria-labelledby="h-findings">
+  <p class="kicker">All findings</p>
+  <h1 id="h-findings">Findings</h1>
+  <p class="section-lede">Every finding with its evidence, most severe first. Filters are applied when you press Apply, so they also work without JavaScript.</p>
+  <form class="filters" method="get" action="/runs/{{ run.run_id }}/findings">
+    {% for key, label in [("site", "Site"), ("outcome", "Outcome"), ("impact", "Impact"), ("rule", "Rule")] %}
+    <div class="field">
+      <label for="f-{{ key }}">{{ label }}</label>
+      <select id="f-{{ key }}" name="{{ key }}"><option value="">Any</option>{% for v, l in options[key] %}<option value="{{ v }}"{% if v == chosen[key] %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    {% endfor %}
+    <div class="field">
+      <label for="f-wcag">WCAG criterion</label>
+      <input id="f-wcag" name="wcag" type="search" value="{{ chosen.wcag }}" placeholder="e.g. 1.1.1" inputmode="decimal" pattern="[0-9]+(\.[0-9]+){2}" size="8">
+    </div>
+    <button class="btn-primary" type="submit">Apply</button>
+    {% if query %}<a class="link-reset" href="/runs/{{ run.run_id }}/findings">Clear filters</a>{% endif %}
+  </form>
+  <p class="result-count" id="count">{% if total %}Showing {{ (page_no - 1) * size + 1 }}–{{ [page_no * size, total]|min }} of {{ total }} finding{{ "s" if total != 1 }}{% else %}No findings match these filters{% endif %}.</p>
+  {% if rows %}
+  <div class="table-wrap" role="region" aria-label="Findings table" tabindex="0">
+    <table>
+      <caption>Open a rule ID to see the evidence (HTML snippet, selector) and the suggested fix.</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Impact</th><th scope="col">Site</th><th scope="col">Page</th><th scope="col">WCAG</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr><th scope="row"><a href="/runs/{{ run.run_id }}/findings/{{ r.id }}">{{ r.rule_id }}</a></th>
+          <td><span class="badge outcome-{{ r.outcome }}">{{ outcome_labels.get(r.outcome, r.outcome) }}</span></td>
+          <td><span class="badge {{ r.impact }}">{{ r.impact|capitalize }}</span></td>
+          <td>{{ r.site_name|display_name|indic }}</td>
+          <td class="url">{{ r.page_url|urlpath }}</td>
+          <td>{{ (r.wcag|wcag_list) or "–" }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% if last > 1 %}
+  {% set qs = query|urlencode %}
+  <nav class="pager" aria-label="Pages of findings">
+    {% if page_no > 1 %}<a href="?{{ qs }}{{ '&' if qs }}page={{ page_no - 1 }}" rel="prev">Previous page</a>{% else %}<span class="disabled">Previous page</span>{% endif %}
+    <span class="where">Page {{ page_no }} of {{ last }}</span>
+    {% if page_no < last %}<a href="?{{ qs }}{{ '&' if qs }}page={{ page_no + 1 }}" rel="next">Next page</a>{% else %}<span class="disabled">Next page</span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

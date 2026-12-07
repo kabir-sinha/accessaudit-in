@@ -1,0 +1,10 @@
+{% extends "dashboard/base.html.j2" %}
+{% block title %}Page not found{% endblock %}
+{% block main %}
+<section class="section" aria-labelledby="h-404">
+  <p class="kicker">Error 404</p>
+  <h1 id="h-404">Page not found</h1>
+  <p class="section-lede">Nothing exists at <code>{{ path }}</code> in this database. The run, site or finding may have a different ID.</p>
+  <p><a href="/">Go to the list of audit runs</a></p>
+</section>
+{% endblock %}

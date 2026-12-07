@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>डेमो बैंक – भाषाएँ</title>
+<style> body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; margin: 24px; } </style>
+</head>
+<body>
+<main>
+  <h1>हमारी सेवाएँ</h1>
+  <p>हिंदी में सही ढंग से चिह्नित पाठ। ऑनलाइन बचत खाता खोलने के लिए नीचे दिए गए चरणों का पालन करें।</p>  <!-- correct: Devanagari under lang=hi -->
+  <p lang="ta">தமிழில் வங்கி சேவைகள்</p>                    <!-- correct: Tamil under lang=ta -->
+  <p>வணக்கம், எங்கள் வங்கிக்கு வரவேற்கிறோம்</p>          <!-- planted: IN-LANG-01 (Tamil under lang=hi, a PART of a Hindi page) -->
+  <p lang="en-IN">English text inside a Hindi page is fine for this rule.</p>
+</main>
+</body>
+</html>

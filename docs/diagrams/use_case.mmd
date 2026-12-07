@@ -1,0 +1,52 @@
+flowchart LR
+    %% Actors are roles, never names. Real-site use cases are run manually only.
+    operator["Actor: operator"]
+    labellers["Actor: labeller"]
+    reader["Actor: reader of reports"]
+    website["External: public website (read-only, public pages)"]
+    subgraph system["AccessAudit-IN"]
+        uc_build(["Build a target list: python scripts/build_targets.py"])
+        uc_find(["Suggest pages from home pages: accessaudit find-pages (real sites: manual runs only)"])
+        uc_demo(["Audit the demo site: accessaudit demo"])
+        uc_bench(["Check detection on planted barriers: accessaudit bench"])
+        uc_audit(["Audit one site: accessaudit audit (real sites: manual runs only)"])
+        uc_batch(["Audit many sites: accessaudit batch (real sites: manual runs only)"])
+        uc_baseline(["Run the plain axe-core baseline: python scripts/baseline_axe.py"])
+        uc_compare(["Compare with plain axe-core: accessaudit compare"])
+        uc_compare_rules(["Compare rules 1.0 and 1.1 on the same page loads: accessaudit compare-rules"])
+        uc_diff(["Compare two waves: accessaudit diff"])
+        uc_study(["Compare two sectors: accessaudit study"])
+        uc_analyse(["Analyse RQ1 to RQ5: accessaudit analyse"])
+        uc_export(["Export the anonymised dataset: accessaudit export"])
+        uc_sample(["Draw a blind labelling sample: accessaudit sample"])
+        uc_label(["Label the sample by hand"])
+        uc_agreement(["Measure agreement and precision: accessaudit agreement"])
+        uc_serve(["Browse results locally: accessaudit serve"])
+        uc_check_output(["Check the generated pages: accessaudit check-output"])
+        uc_print_figures(["Print-ready figures as PDF: accessaudit print-figures"])
+        uc_read(["Read the report, change report and analysis page"])
+    end
+    operator --- uc_build
+    operator --- uc_find
+    operator --- uc_demo
+    operator --- uc_bench
+    operator --- uc_audit
+    operator --- uc_batch
+    operator --- uc_baseline
+    operator --- uc_compare
+    operator --- uc_compare_rules
+    operator --- uc_diff
+    operator --- uc_study
+    operator --- uc_analyse
+    operator --- uc_export
+    operator --- uc_sample
+    operator --- uc_agreement
+    operator --- uc_serve
+    operator --- uc_check_output
+    operator --- uc_print_figures
+    labellers --- uc_label
+    reader --- uc_read
+    uc_find --- website
+    uc_audit --- website
+    uc_batch --- website
+    uc_baseline --- website

@@ -1,0 +1,69 @@
+{%- from "_components.html.j2" import svg_defs -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="{{ project.name }} {{ version }}">
+<title>{% block title %}{% endblock %} · {{ project.name }} dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%239cc2ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="/static/theme-init.js"></script>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/report.css">
+<link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+{{ svg_defs() }}
+<header class="masthead dash-head">
+  <div class="masthead-inner">
+    <div class="brandbar">
+      <a class="brand" href="/">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".14"/><rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="currentColor" opacity=".45"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--masthead-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>{{ project.name }}</span><span class="brand-tag">Dashboard</span>
+      </a>
+      <div class="toolbar" data-enhance hidden>
+        <fieldset class="seg">
+          <legend>Colour theme</legend>
+          {% for v, l in [("auto", "Auto"), ("light", "Light"), ("dark", "Dark")] %}<label><input type="radio" name="aa-theme" value="{{ v }}"{% if v == "auto" %} checked{% endif %}>{{ l }}</label>{% endfor %}
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="dash-wrap">
+  {% if crumbs %}
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      {% for label, href in crumbs %}<li><a href="{{ href }}">{{ label|indic }}</a></li>{% endfor %}
+      <li><span aria-current="page">{% block crumb %}{{ self.title() }}{% endblock %}</span></li>
+    </ol>
+  </nav>
+  {% endif %}
+  <main id="main" tabindex="-1">
+    {% block main %}{% endblock %}
+    <details class="fold glossary-fold"><summary>Terms used on these pages</summary><div class="fold-body">
+      <dl class="glossary-list">{% for term, text in glossary_terms %}
+        <div><dt><dfn>{{ term }}</dfn></dt><dd>{{ text }}</dd></div>{% endfor %}
+      </dl>
+    </div></details>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div>
+      <h2>About</h2>
+      <p>{{ project.name }} {{ version }} · Read-only view of <code>{{ db_name }}</code> on this computer.</p>
+    </div>
+    <div>
+      <h2>Third-party software</h2>
+      <p>axe-core © Deque Systems, MPL-2.0.</p>
+    </div>
+  </div>
+</footer>
+<script src="/static/report.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Change report: what was fixed, what is new and what persists between two accessibility audits.">
+<meta name="generator" content="{{ project.name }} {{ version }}">
+<title>{{ title }} – Change report · {{ project.name }}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%239cc2ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+{{ theme_init }}</script>
+<style>
+{{ css }}
+</style>
+</head>
+<body>
+{%- from "_components.html.j2" import masthead, footer -%}
+{%- set badge = {"fixed": ("ok", "Fixed"), "new": ("critical", "New"), "persisting": ("status-muted", "Persisting"),
+                 "persisting_moved": ("outcome-needs_review", "Persisting (element moved)")} -%}
+{%- set outcome_name = {"violation": "Violations", "needs_review": "Needs review"} -%}
+{%- set outcome_one = {"violation": "Violation", "needs_review": "Needs review"} -%}
+<a class="skip" href="#main">Skip to main content</a>
+{% call masthead(project, "Change report", title, "What was fixed, what is new and what persists between two audits of the same pages.", tag="Wave comparison") %}
+      <div><dt>Before</dt><dd>{{ r.before }}</dd></div>
+      <div><dt>After</dt><dd>{{ r.after }}</dd></div>
+      <div><dt>Generated</dt><dd><time datetime="{{ generated_iso }}">{{ generated }}</time></dd></div>
+{% endcall %}
+
+<div class="layout">
+  <div class="toc">
+    <nav aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#summary">Summary</a></li>
+        {% for s in r.sites %}<li class="sub"><a href="#site-{{ s.site_id }}">{{ s.name|indic }}</a></li>{% endfor %}
+        {% if r.excluded_pages %}<li><a href="#excluded">Pages not compared</a></li>{% endif %}
+        <li><a href="#method">How changes are matched</a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    {% set v = r.totals.violation %}
+    <section class="section" id="summary" aria-labelledby="h-summary">
+      <h2 id="h-summary">Summary</h2>
+      <p class="headline">{{ headline }}</p>
+      <ul class="kpis">
+        <li class="card kpi"><span class="v">{{ v.fixed }}</span><span class="k">Violations fixed</span></li>
+        <li class="card kpi is-critical"><span class="v">{{ v.new }}</span><span class="k">New violations</span></li>
+        <li class="card kpi"><span class="v">{{ v.persisting }}</span><span class="k">Persisting (same element)</span></li>
+        <li class="card kpi"><span class="v">{{ v.persisting_moved }}</span><span class="k">Persisting (element moved)</span></li>
+        <li class="card kpi"><span class="v">{% if r.median_score_change is not none %}{{ "%+.1f"|format(r.median_score_change) }}{% else %}–{% endif %}</span><span class="k">Median change in site score</span></li>
+        <li class="card kpi"><span class="v">{{ journeys_fixed }}<small> fixed · </small>{{ journeys_new }}<small> new</small></span><span class="k">Keyboard journey barriers</span></li>
+      </ul>
+
+      <h3 class="sub" id="h-totals">Totals by outcome</h3>
+      <div class="table-wrap" role="region" aria-label="Totals table" tabindex="0">
+        <table>
+          <caption>Findings on pages audited in both waves. "Element moved" means the same rule still fails on the same page, but on a changed element.</caption>
+          <thead><tr><th scope="col">Outcome</th>{% for st in statuses %}<th scope="col" class="num">{{ badge[st][1] }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for o, counts in r.totals.items() %}
+            <tr><th scope="row">{{ outcome_name[o] }}</th>{% for st in statuses %}<td class="num">{{ counts[st] }}</td>{% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Sites</h3>
+      <div class="table-wrap" role="region" aria-label="Sites table" tabindex="0">
+        <table>
+          <caption>Site score is the median page score in each wave; violation counts only.</caption>
+          <thead><tr><th scope="col">Site</th><th scope="col" class="num">Score before</th><th scope="col" class="num">Score after</th><th scope="col" class="num">Change</th>
+            {% for st in statuses %}<th scope="col" class="num">{{ badge[st][1] }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for s in r.sites %}
+            <tr><th scope="row"><a href="#site-{{ s.site_id }}">{{ s.name|indic }}</a></th>
+              <td class="num">{{ "%.1f"|format(s.site_score_before) if s.site_score_before is not none else "–" }}</td>
+              <td class="num">{{ "%.1f"|format(s.site_score_after) if s.site_score_after is not none else "–" }}</td>
+              <td class="num">{{ "%+.1f"|format(s.score_change) if s.score_change is not none else "–" }}</td>
+              {% for st in statuses %}<td class="num">{{ s.counts.violation[st] }}</td>{% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% for s in r.sites %}
+    <section class="site" id="site-{{ s.site_id }}" aria-labelledby="h-{{ s.site_id }}">
+      <div class="card site-head single">
+        <div>
+          <h2 id="h-{{ s.site_id }}">{{ s.name|indic }}</h2>
+          <ul class="facts">
+            <li>Score <b>{{ "%.1f"|format(s.site_score_before) if s.site_score_before is not none else "–" }}</b> → <b>{{ "%.1f"|format(s.site_score_after) if s.site_score_after is not none else "–" }}</b></li>
+            {% for st in statuses %}<li><b>{{ s.counts.violation[st] }}</b> {{ badge[st][1]|lower }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% if s["items"] %}
+      <h3 class="sub">Findings</h3>
+      <div class="table-wrap" role="region" aria-label="Changes for {{ s.name }}" tabindex="0">
+        <table>
+          <caption>Every finding on pages audited in both waves, with its status.</caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Status</th><th scope="col">Element before</th><th scope="col">Element after</th></tr></thead>
+          <tbody>
+          {% for i in s["items"]|sort(attribute="status") %}
+            <tr><td class="url page-col">{{ i.page }}</td><th scope="row">{{ i.rule_id }}</th><td>{{ outcome_one[i.outcome] }}</td>
+              <td><span class="badge {{ badge[i.status][0] }}">{{ badge[i.status][1] }}</span></td>
+              <td class="url">{% if i.selector %}<code>{{ i.selector }}</code>{% else %}<span class="muted">page / PDF</span>{% endif %}</td>
+              <td class="url">{% if i.selector_after %}<code>{{ i.selector_after }}</code>{% elif i.status == "fixed" %}–{% else %}<span class="muted">page / PDF</span>{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="card empty">No findings on the pages compared, in either wave.</p>
+      {% endif %}
+      {% if s.journeys %}
+      <h3 class="sub">Keyboard journeys</h3>
+      <div class="table-wrap" role="region" aria-label="Journeys for {{ s.name }}" tabindex="0">
+        <table>
+          <caption>Each journey's result in both waves.</caption>
+          <thead><tr><th scope="col">Goal</th><th scope="col">Start page</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+          {% for j in s.journeys %}
+            <tr><th scope="row">{{ j.goal|indic }}</th><td class="url">{{ j.page }}</td><td>{{ j.before }}</td><td>{{ j.after }}</td>
+              <td>{% if j.change == "fixed" %}<span class="badge ok">Barrier fixed</span>{% elif j.change == "new" %}<span class="badge critical">New barrier</span>{% else %}{{ j.change }}{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      <a class="to-top" href="#main">Back to top</a>
+    </section>
+    {% endfor %}
+
+    {% if r.excluded_pages %}
+    <section class="section" id="excluded" aria-labelledby="h-excluded">
+      <h2 id="h-excluded">Pages not compared</h2>
+      <p class="section-lede">A page counts only if it was audited in both waves. These pages were blocked, skipped, failed or missing in at least one wave, so nothing on them is called fixed or new.</p>
+      <div class="table-wrap" role="region" aria-label="Pages not compared table" tabindex="0">
+        <table>
+          <caption>Status of each page in the two waves.</caption>
+          <thead><tr><th scope="col">Site</th><th scope="col">Page</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+          <tbody>
+          {% for p in r.excluded_pages %}<tr><th scope="row">{{ p.site_id }}</th><td class="url">{{ p.page }}</td><td>{{ p.before }}</td><td>{{ p.after }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section" id="method" aria-labelledby="h-method">
+      <h2 id="h-method">How changes are matched</h2>
+      {% if r.environment_differences %}<p>Note: the two waves ran on different software, so a change may come from the tool and not the site: {{ r.environment_differences|join("; ") }}.</p>{% endif %}
+      <div class="method">
+        <div class="card"><h3>Persisting</h3><p>The same rule fails on the same element (same selector) on the same page in both waves.</p></div>
+        <div class="card"><h3>Persisting (element moved)</h3><p>The same rule still fails on the same page, but the element's selector changed because the page's HTML changed. Paired in order, and always counted separately.</p></div>
+        <div class="card"><h3>Fixed and new</h3><p>Fixed: only in the earlier wave. New: only in the later wave. Advisory findings are not counted.</p></div>
+        <div class="card"><h3>Keyboard journeys</h3><p>Compared by result (completed or blocked) per site, goal and start page.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+{{ footer(project, "Generated by " ~ project.name ~ " " ~ version ~ ". A change between two dates is an observation, not a legal finding.") }}
+<script>
+{{ js }}
+</script>
+</body>
+</html>

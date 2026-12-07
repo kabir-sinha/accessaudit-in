@@ -1,0 +1,95 @@
+erDiagram
+    runs ||..o{ sites : "run_id"
+    sites ||..o{ pages : "run_id, site_id"
+    sites ||..o{ journeys : "run_id, site_id"
+    pages ||..o{ findings : "run_id, site_id, page_url = final_url"
+    journeys ||..o{ findings : "run_id, site_id, page_url = url"
+    pages ||..o{ documents : "run_id, site_id, page_url = final_url"
+    sites ||..o{ ledger : "run_id, site_id"
+    runs {
+        TEXT run_id PK
+        TEXT started_at
+        TEXT tool_version
+        TEXT axe_version
+        TEXT notes
+        TEXT browser
+        TEXT tool
+        TEXT env_json
+    }
+    sites {
+        TEXT run_id PK
+        TEXT site_id PK
+        TEXT name
+        TEXT sector
+        TEXT started_at
+        TEXT summary_json
+        TEXT finished_at
+        TEXT subgroup
+        TEXT replaces
+        INTEGER retried
+    }
+    pages {
+        TEXT run_id
+        TEXT site_id
+        TEXT url
+        TEXT final_url
+        TEXT status
+        TEXT error
+        TEXT title
+        TEXT lang
+        REAL score
+        INTEGER n_rules_passed
+        INTEGER n_rules_failed
+        TEXT role
+        TEXT notes
+        TEXT snapshot
+        INTEGER blocked_requests
+    }
+    findings {
+        TEXT run_id
+        TEXT site_id
+        TEXT page_url
+        TEXT rule_id
+        TEXT source
+        TEXT outcome
+        TEXT impact
+        TEXT wcag
+        TEXT selector
+        TEXT snippet
+        TEXT message
+        TEXT fix_json
+    }
+    journeys {
+        TEXT run_id
+        TEXT site_id
+        TEXT goal
+        TEXT url
+        TEXT status
+        TEXT reason
+        INTEGER tabs_used
+        TEXT steps_json
+    }
+    documents {
+        TEXT run_id
+        TEXT site_id
+        TEXT page_url
+        TEXT url
+        INTEGER ok
+        TEXT error
+        INTEGER pages
+        INTEGER tagged
+        INTEGER marked
+        INTEGER has_text
+        INTEGER text_errors
+        INTEGER lang_set
+        INTEGER title_set
+    }
+    ledger {
+        TEXT run_id
+        TEXT site_id
+        INTEGER item
+        TEXT kind
+        TEXT url
+        TEXT status
+        TEXT finished_at
+    }

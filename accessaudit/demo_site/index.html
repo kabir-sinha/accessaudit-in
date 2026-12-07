@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Bank – Home (planted barriers)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #222; background: #fff; }
+  header { display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: #f4f6fb; }
+  .faint { color: #b8b8b8; }              /* planted: colour-contrast */
+  .fake-btn { cursor: pointer; padding: 6px 12px; border: 1px solid #333; }
+  main { padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" width="120" height="40">  <!-- planted: image-alt -->
+  <nav>
+    <a href="clean.html">Personal banking</a>
+    <a href="captcha.html">Open an account</a>
+  </nav>
+  <button class="icon-search"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></button> <!-- planted: button-name -->
+  <div class="fake-btn" onclick="location.href='clean.html'">Login</div> <!-- planted: JRN-REACH (mouse-only) -->
+</header>
+<main>
+  <h1>Welcome to Demo Bank</h1>
+  <p class="faint">Interest rates updated today.</p>
+  <p>नमस्ते! हमारी सेवाओं में आपका स्वागत है।</p>  <!-- planted: IN-LANG-01 (Hindi inside lang=en) -->
+  <form action="#" onsubmit="return false">
+    <input type="text" name="pan_number" placeholder="PAN number"> <!-- planted: IN-FORM-01 (placeholder only) -->
+    <input type="text" name="aadhaar_last4">                       <!-- planted: label (no name at all) -->
+    <button type="submit">Check status</button>
+  </form>
+  <h2>Documents</h2>
+  <ul>
+    <li><a href="docs/untagged.pdf">Account opening form (PDF)</a></li> <!-- planted: DOC-TAGGED, DOC-LANG -->
+    <li><a href="docs/scanned.pdf">KYC declaration (PDF)</a></li>        <!-- planted: DOC-TEXT, DOC-TAGGED, DOC-LANG -->
+  </ul>
+</main>
+</body>
+</html>

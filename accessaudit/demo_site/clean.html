@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Bank – Personal banking (accessible reference page)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1a1a1a; background: #ffffff; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 8px; top: 8px; background: #fff; padding: 4px; }
+  header, main, footer { padding: 12px 24px; }
+  a { color: #0b4f9c; }
+  a:focus, button:focus, input:focus { outline: 3px solid #0b4f9c; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <img src="logo.png" alt="Demo Bank" width="120" height="40">
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+<main id="main">
+  <h1>Personal banking</h1>
+  <p>Open a savings account online in a few steps.</p>
+  <p lang="hi">नमस्ते! हमारी सेवाओं में आपका स्वागत है।</p>
+  <form action="#" onsubmit="return false">
+    <label for="mobile">Mobile number</label>
+    <input id="mobile" type="tel" autocomplete="tel">
+    <button type="submit">Continue</button>
+  </form>
+  <h2>Documents</h2>
+  <ul>
+    <li><a href="docs/tagged.pdf">Account opening form (accessible PDF)</a></li>
+  </ul>
+</main>
+<footer>
+  <a href="accessibility.html">Accessibility statement</a>
+</footer>
+</body>
+</html>

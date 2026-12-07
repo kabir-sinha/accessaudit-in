@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html.j2" %}
+{% block title %}Audit runs{% endblock %}
+{% block main %}
+<section class="section" aria-labelledby="h-runs">
+  <p class="kicker">Dashboard</p>
+  <h1 id="h-runs">Audit runs</h1>
+  <p class="section-lede">Every run stored in <code>{{ db_name }}</code>, newest first. Open a run to compare sectors, sites and findings.</p>
+  {% if runs %}
+  <div class="table-wrap" role="region" aria-label="Runs table" tabindex="0">
+    <table>
+      <caption>{{ runs|length }} run{{ "s" if runs|length != 1 }}. Sites, pages audited and violations count the original sites (replacement sites apart); violations are WCAG 2.1 AA failures, including keyboard-journey findings.</caption>
+      <thead><tr><th scope="col">Run</th><th scope="col">Started</th><th scope="col" class="num">Sites</th><th scope="col" class="num">Pages audited</th>
+        <th scope="col" class="num">Violations</th><th scope="col">Tool</th><th scope="col">Engine</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+      {% for r in runs %}
+        <tr><th scope="row"><a href="/runs/{{ r.run_id }}">{{ r.run_id }}</a></th>
+          <td><time datetime="{{ r.started_at }}">{{ r.started_at|when }}</time></td>
+          <td class="num">{{ r.n_sites }}{% if r.n_replacements %} <span class="muted">+ {{ r.n_replacements|count("replacement") }}</span>{% endif %}</td><td class="num">{{ r.n_pages }}</td><td class="num">{{ r.n_violations }}</td>
+          <td>{% if r.tool == "axe-plain" %}<span class="badge status-muted">{{ about[r.run_id].label }}</span>{% else %}{{ project.name }}{% endif %}</td>
+          <td>{{ r.tool_version }} · axe-core {{ r.axe_version }}</td>
+          <td>{{ about[r.run_id].description }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="card empty-state">This database has no runs yet. Create one with <code>accessaudit demo</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}

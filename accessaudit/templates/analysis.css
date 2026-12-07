@@ -1,0 +1,52 @@
+/* analysis.html only (B6); everything else comes from report.css and the theme variables. */
+.figure-card { margin: 20px 0 32px; padding: 16px; }
+.figure-card figcaption { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin-top: 14px; max-width: 75ch; }
+/* Charts keep their text readable at every width: the smallest chart text (11 in a 760-wide viewBox) renders at
+   12 px or more once the SVG is at least 830 px wide. Below the viewport where that fits (830 px + page gutters +
+   card padding, about 912 px) the page shows the same chart as an HTML list instead (.fig-narrow, from the same
+   rows): labels on their own line, values and CIs as text, a small bar per row. Print always uses the SVG. */
+.figure-scroll { overflow-x: auto; }
+.figure-scroll > svg { display: block; width: 100%; min-width: 830px; height: auto; }
+.figure-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fig-narrow { display: none; }
+.chart-title { font-weight: 650; margin: 0 0 4px; }
+.chart-scale { color: var(--muted); font-size: 0.8125rem; margin: 0 0 8px; }
+.chart-list { list-style: none; margin: 0; padding: 0; }
+.chart-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.chart-label { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.chart-value { display: block; font-size: 0.875rem; margin: 2px 0 6px; overflow-wrap: anywhere; }
+.chart-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; padding: 0; font-size: 0.875rem; }
+.chart-key li { display: flex; align-items: center; gap: 6px; }
+.chart-key .fig-bar { width: 14px; height: 14px; }
+@media screen and (max-width: 911.98px) {
+  .fig-wide { display: none; }
+  .fig-narrow { display: block; }
+}
+@media print {
+  .fig-narrow { display: none !important; }
+  .fig-wide { display: block !important; overflow: visible; }
+  .figure-scroll > svg { min-width: 0; }
+}
+.figure-card + h3, .figure-card + .table-wrap, .figure-card + h4 { margin-top: 28px; }
+.num-note { color: var(--muted); font-size: 0.8125rem; }
+.analysis-section { margin-top: 40px; }
+.analysis-section > p { max-width: 75ch; }
+.headline-card { margin: 24px 0 0; padding: 20px 24px; }
+.headline-card h2 { margin: 0 0 4px; }
+.headline-list { margin: 12px 0 0; padding-left: 1.25rem; }
+.headline-list li { margin: 8px 0; max-width: 90ch; }
+/* V2: sector tabs. Selected tab = bold text + 3px underline + raised background (never colour alone). */
+.tablist { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 0; border-bottom: 1px solid var(--line-strong); }
+.tablist [role="tab"] { font: inherit; font-size: 0.9375rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-bottom: none; border-radius: 8px 8px 0 0; padding: 6px 12px; cursor: pointer; }
+.tablist [role="tab"][aria-selected="true"] { background: var(--surface); font-weight: 700; box-shadow: inset 0 -3px 0 var(--accent); }
+.tab-panel { margin-top: 12px; }
+.panel-heading { font-size: 1rem; margin: 20px 0 8px; }
+.note-more summary { cursor: pointer; color: var(--accent); font-size: 0.8125rem; }
+@media (forced-colors: active) {
+  .tablist [role="tab"][aria-selected="true"] { border: 3px solid CanvasText; border-bottom: none; }
+}
+@media print {
+  .tablist { display: none !important; }
+  .tab-panel[hidden] { display: block !important; }
+  .panel-heading.visually-hidden { position: static !important; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; white-space: normal !important; }
+}

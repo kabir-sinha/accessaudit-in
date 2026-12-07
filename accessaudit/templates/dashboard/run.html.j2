@@ -1,0 +1,149 @@
+{% extends "dashboard/base.html.j2" %}
+{%- from "_components.html.j2" import score_meter, sev_bar, sev_legend -%}
+{% block title %}Run {{ run.run_id }}{% endblock %}
+{% block crumb %}{{ run.run_id }}{% endblock %}
+{% block main %}
+<section class="section" aria-labelledby="h-run">
+  <p class="kicker">{{ ("Partial baseline (stopped) · plain axe-core" if about.partial else "Baseline run · plain axe-core") if run.tool == "axe-plain" else "Audit run" }}</p>
+  <h1 id="h-run">{{ run.run_id }}</h1>
+  <p class="section-lede">Started <time datetime="{{ run.started_at }}">{{ run.started_at|when }}</time> · {{ project.name }} {{ run.tool_version }} · axe-core {{ run.axe_version }}</p>
+  <p class="section-lede">{{ about.description }}</p>
+  <p class="headline">{{ headline }}</p>
+  <ul class="kpis">
+    <li class="card kpi"><span class="v">{% if totals.median_score is not none %}<span class="nowrap">{{ "%.1f"|format(totals.median_score) }}<small> / 100</small></span>{% else %}–{% endif %}</span><span class="k">Median site score</span></li>
+    <li class="card kpi"><span class="v">{{ totals.violations }}</span><span class="k">Violations of WCAG 2.1 AA</span></li>
+    <li class="card kpi is-critical"><span class="v">{{ totals.critical }}</span><span class="k">Critical violations</span></li>
+    <li class="card kpi"><span class="v">{{ totals.needs_review }}</span><span class="k">Findings that need human review</span></li>
+    <li class="card kpi"><span class="v">{{ totals.journeys_ok }}</span><span class="k">Keyboard journeys completed, of {{ totals.journeys|count("journey") }} where the goal was found</span>{% if totals.journeys_not_found or totals.journeys_error %}<span class="detail">{% if totals.journeys_not_found %}Goal not found on {{ totals.journeys_not_found|count("more journey") }}{% endif %}{% if totals.journeys_not_found and totals.journeys_error %}; {% endif %}{% if totals.journeys_error %}{{ totals.journeys_error|count("journey") }} stopped by an error{% endif %}</span>{% endif %}</li>
+    <li class="card kpi"><span class="v">{{ totals.sites_reached }}<small> {{ "site" if totals.sites_reached == 1 else "sites" }}</small></span><span class="k">{{ totals.pages|count("page") }} audited</span></li>
+  </ul>
+  <p class="muted pages-note"><dfn>Pages audited</dfn>: {{ define["Pages audited"] }}</p>
+  {% if n_replacements %}
+  <form class="filters scope" method="get" action="/runs/{{ run.run_id }}">
+    {% if sector %}<input type="hidden" name="sector" value="{{ sector }}">{% endif %}
+    {% if sort != "score" %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <div class="field check"><input type="checkbox" id="f-repl" name="repl" value="1"{% if include %} checked{% endif %}><label for="f-repl">Include replacement sites</label></div>
+    <button class="btn-primary" type="submit">Apply</button>
+  </form>
+  {% endif %}
+  <div class="card sev">
+    <h2 class="h-card">Violations by severity</h2>
+    {% if totals.violations %}{{ sev_bar(bar) }}{% endif %}
+    {{ sev_legend(bar) }}
+  </div>
+  <p class="actions"><a class="btn-link" href="/runs/{{ run.run_id }}/findings">Browse all findings</a></p>
+</section>
+
+{% if chart %}
+<section class="section" aria-labelledby="h-chart">
+  <h2 id="h-chart">Median site score by sector</h2>
+  <p class="section-lede">Each bar is the median of the site scores in that sector (100 = no WCAG 2.1 AA rule failed); n is the number of sites with an audited page.</p>
+  <figure class="card chart">
+    <ul class="hbars">
+      {% for c in chart %}
+      <li><span class="hb-label">{{ c.sector|plain }} <span class="muted">(n = {{ c.n }})</span></span>
+        <svg class="hb-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="hb-track" width="100" height="10"/><rect class="bar-fill" width="{{ c.median }}" height="10"/></svg>
+        <span class="hb-value num">{{ "%.1f"|format(c.median) }}</span></li>
+      {% endfor %}
+    </ul>
+    <figcaption class="muted">Scale 0–100. Descriptive only: whether sectors differ is tested below and, for the study, by the pre-registered analysis.</figcaption>
+  </figure>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="h-sites">
+  <h2 id="h-sites">Sites</h2>
+  <form class="filters" method="get" action="/runs/{{ run.run_id }}">
+    {% if include %}<input type="hidden" name="repl" value="1">{% endif %}
+    <div class="field">
+      <label for="f-sector">Sector</label>
+      <select id="f-sector" name="sector"><option value="">All sectors</option>{% for x in sectors %}<option value="{{ x }}"{% if x == sector %} selected{% endif %}>{{ x|plain }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="f-sort">Sort by</label>
+      <select id="f-sort" name="sort">{% for k, l in sorts.items() %}<option value="{{ k }}"{% if k == sort %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    <button class="btn-primary" type="submit">Apply</button>
+    {% if sector or sort != "score" %}<a class="link-reset" href="/runs/{{ run.run_id }}">Reset</a>{% endif %}
+  </form>
+  <p class="result-count">{{ sites_note }}</p>
+  {% if sites %}
+  <div class="table-wrap" role="region" aria-label="Sites table" tabindex="0">
+    <table>
+      <caption>Site score is the median page score; counts include keyboard-journey violations.</caption>
+      <thead><tr><th scope="col">Site</th><th scope="col">Sector</th><th scope="col" class="num">Score</th><th scope="col" class="num">Pages</th>
+        <th scope="col" class="num">Critical</th><th scope="col" class="num">Serious</th><th scope="col" class="num">Journeys done</th><th scope="col">Findings</th></tr></thead>
+      <tbody>
+      {% for s in sites %}
+        <tr><th scope="row"><a href="/runs/{{ run.run_id }}/sites/{{ s.site_id }}">{{ s.name|display_name|indic }}</a>{% if s.replaces %} <span class="badge status-muted">Replacement site</span>{% endif %}</th><td>{{ s.sector|plain }}</td>
+          <td class="num">{{ score_meter(s.summary.site_score) }}</td>
+          <td class="num">{{ s.summary.pages_audited }}</td>
+          <td class="num">{{ s.summary.violations_by_impact.critical }}</td>
+          <td class="num">{{ s.summary.violations_by_impact.serious }}</td>
+          <td class="num">{{ s.summary.journeys_completed }} / {{ s.summary.journeys_attempted }}</td>
+          <td><a href="/runs/{{ run.run_id }}/findings?site={{ s.site_id|urlencode }}">List<span class="visually-hidden"> findings for {{ s.name|display_name }}</span></a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section" aria-labelledby="h-primary">
+  <h2 id="h-primary">Sector comparison</h2>
+  <p class="section-lede">The study protocol's two tests on the site score{% if include %}, here with the replacement sites included (sensitivity analysis){% else %}, on the original sites only (primary analysis){% endif %}: Mann-Whitney U, Cliff's delta (effect size) and a bootstrap 95% confidence interval for the difference in medians. The two p-values are Holm-adjusted together.</p>
+  <div class="table-wrap" role="region" aria-label="Sector comparison table" tabindex="0">
+    <table>
+      <caption>Sector comparisons on the site score{% if not include %}, original sites only{% endif %}. A Holm-adjusted p below {{ alpha }} would mean a gap this large rarely appears by chance alone.</caption>
+      <thead><tr><th scope="col">Comparison</th><th scope="col" class="num">Sites (n)</th><th scope="col" class="num">Median scores</th><th scope="col" class="num">Difference (95% CI)</th>
+        <th scope="col" class="num">p</th><th scope="col" class="num">Holm-adjusted p</th><th scope="col" class="num">Cliff's delta</th></tr></thead>
+      <tbody>
+      {% for r in primary %}
+        <tr><th scope="row">{{ r.group_a|plain }} vs {{ r.group_b|plain }}</th><td class="num">{{ r.n_a }} vs {{ r.n_b }}</td>
+          {% if r.median_a is not none %}<td class="num">{{ r.median_a|num }} vs {{ r.median_b|num }}</td>
+          <td class="num">{{ r.median_diff|num }} [{{ r.ci_low|num }}, {{ r.ci_high|num }}]</td>
+          <td class="num">{{ r.p_value|num("p_value") }}</td><td class="num">{{ r.p_holm|num("p_holm") }}</td>
+          <td class="num">{{ r.cliffs_delta|num("cliffs_delta") }} ({{ r.effect }})</td>
+          {% else %}<td colspan="5">{{ r.note }}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="h-study">
+  <h2 id="h-study">Explore another pair of sectors</h2>
+  <p class="section-lede">Exploratory only: one pair at a time, with no Holm adjustment, so it does not replace the comparison above.</p>
+  {% if testable|length >= 2 %}
+  <form class="filters" method="get" action="/runs/{{ run.run_id }}#h-study">
+    {% if sector %}<input type="hidden" name="sector" value="{{ sector }}">{% endif %}
+    {% if sort != "score" %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    {% if include %}<input type="hidden" name="repl" value="1">{% endif %}
+    <div class="field"><label for="f-a">Group A</label>
+      <select id="f-a" name="a">{% for x in testable %}<option value="{{ x }}"{% if study and x == study.group_a %} selected{% endif %}>{{ x|plain }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-b">Group B</label>
+      <select id="f-b" name="b">{% for x in testable %}<option value="{{ x }}"{% if study and x == study.group_b %} selected{% endif %}>{{ x|plain }}</option>{% endfor %}</select></div>
+    <button class="btn-primary" type="submit">Compare</button>
+  </form>
+  {% endif %}
+  {% if study %}
+  <div class="card chart">
+    <h3 class="h-card">{{ study.group_a|plain }} <span class="muted">vs</span> {{ study.group_b|plain }}</h3>
+    <dl class="stats">
+      <div><dt>Sites (n)</dt><dd>{{ study.n_a }} vs {{ study.n_b }}</dd></div>
+      {% if study.median_a is defined %}
+      <div><dt>Median score</dt><dd>{{ "%.1f"|format(study.median_a) }} vs {{ "%.1f"|format(study.median_b) }}</dd></div>
+      <div><dt>Difference in medians (95% CI)</dt><dd>{{ study.median_diff }} [{{ study.ci95[0] }}, {{ study.ci95[1] }}]</dd></div>
+      <div><dt>Mann-Whitney U</dt><dd>{% if study.U == study.U %}{{ "%.1f"|format(study.U) }}{% else %}–{% endif %}</dd></div>
+      <div><dt>p-value (two-sided)</dt><dd>{% if study.p_value == study.p_value %}{{ "%.3f"|format(study.p_value) if study.p_value >= 0.001 else "< 0.001" }}{% else %}–{% endif %}</dd></div>
+      <div><dt>Cliff's delta</dt><dd>{{ study.cliffs_delta }} ({{ study.effect }})</dd></div>
+      {% endif %}
+    </dl>
+    {% if study.note %}<p class="note-box">{{ study.note }}</p>{% endif %}
+    {% if study.median_a is defined and (study.n_a < target_n or study.n_b < target_n) %}<p class="note-box">Small groups: with fewer than {{ target_n }} sites per group (the protocol's target) the test has little power, so read the effect size and interval, not only the p-value.</p>{% endif %}
+  </div>
+  {% else %}
+  <p class="card empty-state">A comparison needs at least two sectors with an audited site. This run has {{ testable|length }}.</p>
+  {% endif %}
+</section>
+{% endblock %}

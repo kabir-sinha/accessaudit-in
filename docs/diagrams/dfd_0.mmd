@@ -1,0 +1,15 @@
+flowchart LR
+    %% Level 0: the whole tool is one process. Rectangles are external entities, the circle is the process.
+    operator["Operator"]
+    register["Official register (CSV, saved by the operator)"]
+    website["Public websites"]
+    labellers["Labeller"]
+    readers["Readers"]
+    P0(("0 AccessAudit-IN"))
+    operator -->|"commands, targets, pseudonym key"| P0
+    register -->|"entity names, websites, size measure"| P0
+    P0 -->|"page and PDF requests, at least 5 s apart per host"| website
+    website -->|"public pages, PDFs, robots.txt"| P0
+    P0 -->|"blind labelling sheet"| labellers
+    labellers -->|"labels"| P0
+    P0 -->|"reports, change report, analysis, anonymised dataset"| readers

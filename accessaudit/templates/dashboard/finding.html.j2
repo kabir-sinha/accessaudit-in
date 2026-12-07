@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html.j2" %}
+{%- from "_components.html.j2" import evidence -%}
+{% block title %}{{ f.rule_id }} finding {{ fid }}{% endblock %}
+{% block crumb %}{{ f.rule_id }} #{{ fid }}{% endblock %}
+{% block main %}
+<section class="section" aria-labelledby="h-finding">
+  <p class="kicker">Finding detail · #{{ fid }}</p>
+  <h1 id="h-finding">{{ f.rule_id }}</h1>
+  <p class="f-title"><span class="badge {{ f.impact }}">{{ f.impact|capitalize }}</span> <span class="badge outcome-{{ f.outcome }}">{{ outcome_label }}</span></p>
+  <p class="msg headline">{{ f.message|indic }}</p>
+  <p class="plain-line"><strong>Who is affected:</strong> {{ f.rule_id|who(f.wcag) }}</p>
+  <p class="plain-line"><strong>How to fix:</strong> {{ f.rule_id|how }}</p>
+  <dl class="card detail-grid">
+    <dt>Site</dt><dd><a href="/runs/{{ run.run_id }}/sites/{{ site_id }}">{{ site_name|display_name|indic }}</a></dd>
+    <dt>Page</dt><dd><a href="{{ f.url }}">{{ f.url }}</a></dd>
+    <dt>Detected by</dt><dd>{{ {"axe": "axe-core (WCAG rules)", "india": "India-specific rule", "journey": "Keyboard journey agent", "document": "PDF document check"}.get(f.source, f.source) }}</dd>
+    <dt>WCAG</dt><dd>{% if refs %}<ul class="sc-list">{% for r in refs %}<li>{{ r.sc }} {{ r.title }} · Level {{ r.level }} · WCAG {{ r.version }}</li><li class="derived">IS 17802 {{ r.is17802_ref }} (mapped via EN 301 549) · pending verification</li>{% endfor %}</ul>{% else %}–{% endif %}</dd>
+  </dl>
+  <h2 class="sub">Evidence</h2>
+  <div class="card evidence-card">{{ evidence(f) }}</div>
+  <p class="actions"><a class="btn-link" href="/runs/{{ run.run_id }}/findings?rule={{ f.rule_id|urlencode }}">All {{ f.rule_id }} findings in this run</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Study analysis for RQ1 to RQ5: every number with its n and 95% confidence interval.">
+<meta name="generator" content="{{ project.name }} {{ m.tool_version }}">
+<title>Study analysis (RQ1–RQ5) · {{ project.name }}</title>
+<script>
+{{ theme_init }}</script>
+<style>
+{{ css }}
+</style>
+</head>
+<body>
+{%- from "_components.html.j2" import masthead, footer, verdict_box, tiles, glossary -%}
+{%- macro cell(v, c) -%}{% if v is none %}–{% elif v is number %}{{ v|num(c) }}{% elif c in plain_columns %}{{ v|plain }}{% else %}{{ v|string|indic }}{% endif %}{%- endmacro -%}
+{#- Review fix 10: every folded note names its row ("Note on T1, Government, median site score"); the visible text
+    stays "Note" and the rest is for screen readers, so the accessible name starts with what is seen. -#}
+{%- macro note_name(t, r) -%}{{ ([t.short, r.get("sector")|plain if r.get("sector") else "", r.get("rule_id") or "", (r.get("outcome")|plain|lower) if r.get("outcome") else "", r.get("comparison")|plain if r.get("comparison") else "", r.get("part") or "", r.get("site") or "", r.get("goal") or "", r.get("metric")|plain if r.get("metric") else ""])|select|join(", ") }}{%- endmacro -%}
+{%- macro note(v, name) -%}{% if not v %}{% elif v|length > note_chars %}<details class="note-more"><summary>Note<span class="visually-hidden"> on {{ name }}</span></summary><span class="num-note">{{ v|indic }}</span></details>{% else %}<span class="num-note">{{ v|indic }}</span>{% endif %}{%- endmacro -%}
+{%- macro table(t, rows=None, columns=None, label=None) -%}
+{% set rows = t.rows if rows is none else rows %}{% set columns = t.columns if columns is none else columns %}
+<div class="table-wrap" role="region" aria-label="{{ label or t.label }}" tabindex="0">
+  <table>
+    <caption>{{ t.caption }}</caption>
+    <thead><tr>{% for c in columns %}<th scope="col"{% if c in numeric %} class="num"{% endif %}>{{ headers.get(c, c) }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in rows %}<tr>{% for c in columns %}<td{% if c in numeric %} class="num"{% endif %}>{% if c == "note" %}{{ note(r[c], note_name(t, r)) }}{% else %}{{ cell(r[c], c) }}{% endif %}</td>{% endfor %}</tr>
+    {% else %}<tr><td colspan="{{ columns|length }}">No rows.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro -%}
+{%- macro sector_tabs(t) -%}
+{# V2: one panel per sector. Without JavaScript every panel is a visible sub-section; analysis.js turns them into tabs. #}
+{% set sectors = t.rows|map(attribute="sector")|unique|list %}{% set cols = t.columns|reject("equalto", "sector")|list %}
+<div class="sector-tabs" data-tabs>
+  <div class="tablist" role="tablist" aria-label="{{ t.short }}: choose a sector" data-enhance hidden>
+    {% for s in sectors %}<button type="button" role="tab" id="{{ t.id }}-tab-{{ loop.index }}" aria-controls="{{ t.id }}-panel-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ s|plain }}</button>{% endfor %}
+  </div>
+  {% for s in sectors %}
+  <section class="tab-panel" id="{{ t.id }}-panel-{{ loop.index }}" aria-labelledby="{{ t.id }}-h-{{ loop.index }}">
+    <h4 class="panel-heading" id="{{ t.id }}-h-{{ loop.index }}">{{ t.short }}, sector: {{ s|plain }}</h4>
+    {{ table(t, rows=t.rows|selectattr("sector", "equalto", s)|list, columns=cols, label=t.short ~ ", sector " ~ s|plain) }}
+  </section>
+  {% endfor %}
+</div>
+{%- endmacro -%}
+{%- macro figure(fig, caption, fid) -%}
+<figure class="card figure-card">
+  <div class="figure-scroll fig-wide" role="region" aria-labelledby="{{ fid }}-cap" tabindex="0">{{ fig.svg }}</div>
+  {{ fig.narrow }}
+  <figcaption id="{{ fid }}-cap">{{ caption }} The same numbers are in the table below.</figcaption>
+</figure>
+{%- endmacro -%}
+<a class="skip" href="#main">Skip to main content</a>
+
+{% call masthead(project, "Study analysis", "RQ1–RQ5 analysis", "The tests planned before any data was collected; every number shows how many sites it is based on and a 95% confidence interval") %}
+      <div><dt>Wave 1</dt><dd>{{ m.wave1.date }} · {{ m.wave1.sites|count("site") }}</dd></div>
+      <div><dt>Baseline</dt><dd>{{ ("plain axe-core run of " ~ m.baseline.date) if m.baseline else "none in this database" }}</dd></div>
+      <div><dt>Engine</dt><dd>{{ project.name }} {{ m.tool_version }} · axe-core {{ m.axe_version }}</dd></div>
+{% endcall %}
+
+<div class="layout">
+  <div class="toc">
+    <nav aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        {% for id, label in toc %}<li><a href="#{{ id }}">{{ label }}</a></li>{% endfor %}
+      </ol>
+    </nav>
+  </div>
+  <main id="main">
+    {{ verdict_box(verdict) }}
+    {{ tiles(tile_items) }}
+    {% if not m.pseudonymised %}<p class="notice" role="note"><strong>Private analysis.</strong> Real site ids are shown. Do not share this page or its files; the shareable version shows pseudonyms instead.</p>{% endif %}
+
+    <section class="card headline-card" aria-labelledby="headlines">
+      <h2 id="headlines">Headline findings</h2>
+      <p class="muted">Written from the tables below; every number has its n and 95% confidence interval.</p>
+      <ul class="headline-list">
+      {% for h in headlines %}<li><strong><a href="#{{ h.anchor }}">{{ h.rq }}</a></strong>{% for line in h.lines %} {{ line|indic }}{% endfor %}</li>
+      {% endfor %}
+      </ul>
+    </section>
+
+    <section class="analysis-section" aria-labelledby="method">
+      <h2 id="method">How to read the numbers</h2>
+      <p class="defs"><dfn>Site score</dfn>: {{ define["Site score"] }} <dfn>95% CI</dfn>: {{ define["95% CI"] }} See <a href="#glossary">Terms used</a>.</p>
+      <details class="fold"><summary>Show how the numbers are computed</summary><div class="fold-body">
+      <p>The unit of analysis is one site. Proportions of sites have a Wilson 95% interval. Anything built from pages, journeys or findings has a bootstrap interval that resamples whole sites ({{ m.bootstrap_n }} resamples, seed {{ m.seed }}), because pages of one site are not independent. With fewer than {{ m.min_n_for_ci }} units no interval is computed. A dash means no value; the note says why. Results describe associations, not causes.</p>
+      <p>Sites are {{ "shown by keyed pseudonyms (S-…), pages by template role or keyed pseudonym (P-…)" if m.pseudonymised else "shown by their stored ids" }}. Pages with coverage notes count as audited, but their numbers are a lower bound.</p>
+      {% if m.environment_differences %}<p><strong>Note:</strong> the runs used different software, so differences between them may come from the tool and not the sites: {{ m.environment_differences|join("; ") }}.</p>{% endif %}
+      </div></details>
+    </section>
+
+    {% for s in sections %}
+    <section class="analysis-section" aria-labelledby="{{ s.id }}">
+      <h2 id="{{ s.id }}">{{ s.title }}</h2>
+      {% for p in s.intro %}<p>{{ p }}</p>{% endfor %}
+      {% if s.figure %}{{ figure(s.figure, s.figure_caption, s.id ~ "-fig") }}{% endif %}
+      {% for t in s.tables %}<h3>{{ t.label }}</h3>
+      <details class="fold"><summary>Show the {{ t.short }} table</summary><div class="fold-body">{% if "sector" in t.columns %}{{ sector_tabs(t) }}{% else %}{{ table(t) }}{% endif %}</div></details>{% endfor %}
+    </section>
+    {% endfor %}
+    {{ glossary() }}
+  </main>
+</div>
+{{ footer(project, "Generated by " ~ project.name ~ " " ~ m.tool_version ~ ". Re-running the analysis on the same database gives the same files.") }}
+<script>
+{{ js }}
+</script>
+<script>
+{{ analysis_js }}
+</script>
+</body>
+</html>

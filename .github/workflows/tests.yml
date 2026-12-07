@@ -1,0 +1,125 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read   # least privilege: CI only needs to read the code
+# A newer push to the same pull request cancels its older, superseded run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  privacy:
+    # The privacy scan of what a change adds and of the PR's title, body and branch name, the commit-message check,
+    # and the guard against tracked data, databases and screenshots.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to full commit hashes from the official actions/* repositories (a tag can be moved).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1       # v7.0.1
+        with:
+          persist-credentials: false   # no token is left in the checkout for later steps
+          fetch-depth: 0   # the base branch is needed for the diff
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: '3.13.18'   # the scripts use the standard library only: nothing is installed
+      - name: No data, databases or screenshots tracked
+        run: python scripts/check_tracked.py
+      - name: Privacy scan of the PR's changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/privacy_scan.py --branch --base "origin/$BASE_REF"
+      - name: Privacy scan of the pushed commits
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python scripts/privacy_scan.py --branch --base "$BEFORE"
+      - name: No attribution lines in the PR's commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/check_commit_messages.py --base "origin/$BASE_REF" --head "$HEAD_SHA"
+      - name: No attribution lines in the pushed commit messages
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python scripts/check_commit_messages.py --base "$BEFORE"
+      - name: Privacy scan of the PR title, body and branch name
+        if: github.event_name == 'pull_request'
+        env:   # passed as variables, never pasted into the script, so the text cannot run as a command
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n%s\n%s\n' "$BRANCH" "$TITLE" "$BODY" > "$RUNNER_TEMP/pr.txt"
+          python scripts/privacy_scan.py --text "$RUNNER_TEMP/pr.txt"
+          python scripts/check_commit_messages.py --text "$RUNNER_TEMP/pr.txt"
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40   # the suite takes about 12 minutes on the runner
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1       # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # the base branch is needed for the test-count floor and the bench path rule
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: '3.13.18'   # exactly the Python in requirements-lock.txt's header: stdlib behaviour can change between patch releases
+          cache: 'pip'   # reuse downloaded packages between runs (keyed on the lock file)
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install --require-hashes --no-deps -r requirements-lock.txt   # the exact versions both study waves use (E1), each file checked against its hash; nothing unpinned
+      - run: pip check   # every dependency of the locked packages is itself in the lock
+      - run: pip install -e . --no-deps
+      - run: python -m playwright install --with-deps chromium
+      - run: pytest -q
+      - name: Test count did not drop
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: python scripts/check_test_count.py --base "$BASE"
+      - name: Did the engine, rules, config or analysis change?
+        id: paths
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          # A branch's first push has an all-zero (or no) BASE: nothing to diff against, so everything has changed.
+          if [ -z "${BASE//0/}" ] ||
+             git diff --name-only "$BASE" HEAD | grep -qE '^(accessaudit/|requirements-lock\.txt$|pyproject\.toml$)'; then
+            echo "bench=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Benchmark (engine, rules, config or analysis changed)
+        if: steps.paths.outputs.bench == 'yes'
+        run: accessaudit bench
+  gitleaks:
+    # Secret scan of every commit on every branch, with a second, independent tool. Official release assets only,
+    # pinned by version and SHA-256 (the release's own checksums file, cross-checked against GitHub's asset digests);
+    # downloaded to a file, verified, then extracted: no third-party action and nothing piped into a shell.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_TARBALL_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+      GITLEAKS_CHECKSUMS_SHA256: "061476c21adaf5441516f96f185c1a4706a83cd6329b9b38762271b3d4a52fae"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1       # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # scan every commit
+      - name: Download and verify gitleaks
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          sums="gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$tarball" "$base/$tarball"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$sums" "$base/$sums"
+          echo "${GITLEAKS_CHECKSUMS_SHA256}  ${sums}" | sha256sum -c -
+          grep " ${tarball}\$" "$sums" | sha256sum -c -
+          echo "${GITLEAKS_TARBALL_SHA256}  ${tarball}" | sha256sum -c -
+          tar -xzf "$tarball" gitleaks
+          ./gitleaks version
+      - name: Scan the full history (secrets redacted)
+        run: '"${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --log-opts="--all" .'

@@ -1,0 +1,39 @@
+flowchart LR
+    %% Level 1: the processes inside AccessAudit-IN, with the modules that carry them out in brackets.
+    %% Rectangles are external entities, circles are processes, cylinders are data stores.
+    operator["Operator"]
+    register["Official register (CSV)"]
+    website["Public websites"]
+    labellers["Labeller"]
+    readers["Readers"]
+    P1(("1 Build target list (targets)"))
+    P2(("2 Load page safely (crawler, auditor)"))
+    P3(("3 Check page (axe_runner, india_rules, docs_check, fixes)"))
+    P4(("4 Run keyboard journeys (journey)"))
+    P5(("5 Score and summarise (scoring)"))
+    P6(("6 Store evidence (store)"))
+    P7(("7 Report and browse (report, dashboard)"))
+    P8(("8 Research outputs (compare, diff, study, validation, analysis, figures)"))
+    D1[("D1 targets YAML and TODO CSV")]
+    D2[("D2 results.db")]
+    D3[("D3 out folder: HTML, CSV, SVG")]
+    register -->|"rows"| P1
+    operator -->|"group, source, download date"| P1
+    P1 -->|"targets, TODO rows"| D1
+    D1 -->|"confirmed targets"| P2
+    P2 -->|"requests, at least 5 s apart"| website
+    website -->|"pages, robots.txt"| P2
+    P2 -->|"loaded page or exclusion"| P3
+    website -->|"PDFs"| P3
+    P2 -->|"start pages"| P4
+    P3 -->|"findings, verified fixes, notes"| P5
+    P4 -->|"journey results"| P5
+    P5 -->|"site result"| P6
+    P6 -->|"rows"| D2
+    D2 -->|"runs read-only"| P7
+    D2 -->|"runs read-only"| P8
+    P7 -->|"report, dashboard pages"| D3
+    P8 -->|"tables, figures, sheets"| D3
+    P8 -->|"blind sheet"| labellers
+    labellers -->|"labels"| P8
+    D3 -->|"reports, analysis, dataset"| readers

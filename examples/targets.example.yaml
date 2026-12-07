@@ -1,0 +1,20 @@
+# Targets file format. Real target lists go in targets/ (built from official registers, see STUDY_PROTOCOL.md).
+# Do not audit anything until the study protocol is final and the ethics checks are done (docs/ETHICS.md).
+title: "Example run"
+notes: "Format example only - example.org pages, not a real study target."
+targets:
+  - id: example-org              # stable id; the public dataset replaces it with a keyed pseudonym
+    name: "Example Domain"
+    sector: commercial           # regulated_finance | government | commercial
+    source: "example"            # where this target came from (register name)
+    downloaded_on: "2026-10-05"
+    pages:                       # fixed template: home, signup, login, contact, document
+      - url: https://example.org/     # a page is a plain URL, or url + role (home | signup | login | contact | document)
+        role: home                    # the role replaces the URL path in the anonymised export
+    journeys:
+      - url: https://example.org/
+        goal: "Login"
+        match: ["login", "log in", "sign in", "लॉग इन", "लॉगिन"]
+      - url: https://example.org/
+        goal: "More information"
+        match: ["more information", "learn more"]

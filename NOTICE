@@ -1,0 +1,9 @@
+Copyright (c) 2026 Kabir Sinha. All rights reserved.
+No licence is granted to use, copy, modify or distribute this code.
+
+Third-party software included:
+
+axe-core 4.13.0 — Copyright (c) 2015-2026 Deque Systems, Inc.
+  File: accessaudit/vendor/axe.min.js (unmodified)
+  Licence: Mozilla Public License 2.0 — accessaudit/vendor/axe-core-LICENSE.txt
+  Source code form: https://github.com/dequelabs/axe-core/tree/v4.13.0

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Bank – Offers</title>
+<style>
+  body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #fff; margin: 24px; }
+  a, button { display: inline-block; margin: 4px; padding: 4px; color: #1a1a1a; font: inherit; }
+  #border { outline: none; border: 2px solid transparent; }  #border:focus { border-color: #1a1a1a; }
+  #fill { outline: none; background: #fff; border: 1px solid #1a1a1a; }  #fill:focus { background: #1a1a1a; color: #fff; }
+  #underline { outline: none; text-decoration: none; }  #underline:focus { text-decoration: underline; }
+  #permanent, #permanent:focus, #permanent:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 0; }
+  #none { outline: none; }
+  #within { outline: none; }  #wrap:focus-within { background: #fff3b0; }
+  #fade { outline: none; transition: background-color .2s; }  #fade:focus { background: #1a1a1a; color: #fff; }
+  #menu { outline: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Offers</h1>
+  <!-- Rules 1.1 fixtures for JRN-FOCUS (R1). 1.0 flags every stop with neither an outline nor a shadow. -->
+  <a id="border" href="#a">Savings offers</a>            <!-- border only: 1.1 passes -->
+  <button id="fill" type="button">Card offers</button>   <!-- background and colour: 1.1 passes -->
+  <a id="underline" href="#b">Loan offers</a>            <!-- underline appears: 1.1 passes -->
+  <a id="permanent" href="#c">Rates</a>                  <!-- planted: outline never changes, 1.1 flags (1.0 misses) -->
+  <a id="none" href="#d">Branches</a>                    <!-- planted: nothing changes, both flag -->
+  <div id="wrap"><a id="within" href="#e">Deposits</a></div>   <!-- :focus-within on the parent: 1.1 passes -->
+  <a id="fade" href="#f">Insurance</a>                   <!-- fades in over 200 ms: 1.1 passes -->
+  <a id="menu" href="#g" onblur="this.style.display='none'">Menu item</a>   <!-- gone after focus leaves: not judged -->
+  <a href="login.html">Log in</a>
+</main>
+</body>
+</html>

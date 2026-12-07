@@ -1,0 +1,45 @@
+# Reviewed lines for privacy_scan.py --all only: file, category, SHA-256 of the exact line, reason.
+# No values are stored. Editing a line voids its entry. Diff scans (commit, push, CI) never use this list.
+accessaudit/auditor.py	clock time or time zone	95d36a1b386223a69f15f70ece4ee248a1952f03de9658d00e855a72d7a68be3	browser time zone for audits of Indian sites (functional setting)
+accessaudit/dashboard.py	clock time or time zone	32b515d95f48896d26ea878f9028d74a682c79778492ec6ec7eac4a22f1cdc92	docstring example of the time formatting
+accessaudit/demo_site/accessibility.html	e-mail address	c5c08171cfefea041cf1ac5d9383347a849c16299f0926fb6fc6c93c58b3f8c8	reserved .example address (made-up)
+accessaudit/demo_site/captcha.html	clock time or time zone	612bfebfe365e180d72bf89df2a94b6558730137aac3a14ac431c51f43a59961	planted OTP timer of the demo site (IN-OTP-01 benchmark)
+accessaudit/validation.py	IP address	765c8c1e4d39b7feb02ad6e50ffa6139ee2ff7804b2724f566c0de268e368472	section number of the cited NIST/SEMATECH handbook
+accessaudit/validation.py	IP address	bd054894165b352d461f1ed4ba6843cb6d770c14a856abce955b28a364f2518f	section number of the cited NIST/SEMATECH handbook
+accessaudit/wcag.py	IP address	03fc8839b9548ea6dcdfcc2da577ab68dbdcb9cdcfe6b1fa3814282eb9f761bf	IS 17802 clause number in an example or test
+docs/RESEARCH.md	IP address	2051db17d671ce909abaed4451768459c13833e13c6eaa222d5add5318b29d14	section number of the cited NIST/SEMATECH handbook
+docs/RESEARCH.md	real domain	0039f676428d8237c5df63e71a8712b1be6095bb01c974d6840c4dd1800bccc2	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	1d299f858aa25721f8a73e0341538adbf6c32845cb64a98eba0bef92f41acbaf	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	1e135f1139c4b57c1a754e4918cc421e419f58a7940f790b17eef95df69e5f75	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	2051db17d671ce909abaed4451768459c13833e13c6eaa222d5add5318b29d14	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	279db7c930a19b2e22c8e5b04d0c9a8f9d36b922872c383614f262b2b95ff096	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	44042cd2482fa69d4f4a5e58ff07051749918019c512bee486aea1240954cc5b	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	497e336afb2c3497ce91681f0c7b2addc1590fe4eedfcc8d3fa1344c509ff377	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	6632d1a8657b6d9271163fca13e9e8cefaeb7fbb3c9df61c84e71784f4a49269	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	94938d501925bbcfa15d375758c21bbd720947f0e9f82fcfd22d2b48edc236ba	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	a9e70896cd2ffdc0fe9d71c96fc13f1653b90575185d1b2ac24e690c0ec17d52	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	ad5023e2785f993f3f04a2104cb7b8219850c0185586cc375f39f480fc4d1eea	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	c134bbbec226868c6ab342151fdd4228d73061f38102dfbb97d14882b275c851	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	cf4bcd2c9521e9d931469e3b69da22e9bae4c4473ed7171aa0c6420e1a395f92	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	cfcf60beb829f23e7a0fab006d35619901f470fad99d73cc40b922bd432e5e9c	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	d01a76e289d3dcc3df45ee16212c8a432f9e699912239488b373a8f9f6205b86	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	e7275b94cae0fe5e8219ca6cbcd683da2fb4006f8a80ef55dc06ebf0089750e4	source link in the research log (official or published source)
+docs/RESEARCH.md	real domain	ed40d5eb26f920ca3a74d050d9b481dfbcab8bb6aca3622f4046f85ec8af44a7	source link in the research log (official or published source)
+docs/demo_report.html	clock time or time zone	c3aa9a6a204476642accc10f4de1b0456e551b9cea2a3a43f500fc5bff0c549f	planted OTP timer of the demo site (IN-OTP-01 benchmark)
+scripts/make_showcase.py	clock time or time zone	5cf6e0019dde0ffe49e9264501f5531fd70273ab2f99926fbee76caae8174aeb	made-up fixture timestamp or time-format test
+tests/test_analysis.py	clock time or time zone	32a2be2e03da5629e0c36c4765a97a686fe4a2cb7f652b05fb2b513f8975dbb8	made-up fixture timestamp or time-format test
+tests/test_dashboard.py	clock time or time zone	656ac88334fd50b19da9e044cb2ce61947b0c43ac6fb9ff7a4803223fac3b2a8	made-up fixture timestamp or time-format test
+tests/test_report.py	clock time or time zone	2ee40b7fb4b7966c10296764ae8a8dd8f10c1a0c4ab5e1bc1e8a67a91d133809	made-up fixture timestamp or time-format test
+tests/test_report.py	clock time or time zone	3e741e66536207af20988c4ed176f23ab405e027dcd5a44c6235b39cdb3d546c	made-up fixture timestamp or time-format test
+tests/test_report.py	clock time or time zone	b03abdea52be69dd9199d0986cdcbaff9ebc47c6caa2e80178f56a1eb4c6ccd3	made-up fixture timestamp or time-format test
+tests/test_scripts.py	clock time or time zone	a638914861ca2c9e002718a79321bc3f39c820b28af5875cffcfbb195c843765	made-up fixture timestamp or time-format test
+tests/test_store.py	clock time or time zone	5c242a788234a864f6bcb3e2d741d1a03a7f90f45c8e4b75a6a06713aa1fa1db	made-up fixture timestamp or time-format test
+tests/test_store.py	clock time or time zone	7db04c79066b970ed3f74ca5be22c0e4112a627e542f0e545dd203d5ee3f470c	made-up fixture timestamp or time-format test
+tests/test_store.py	clock time or time zone	9ba0dc4fa3898fd5d55adffe26279b5f348a35a90dd1a64ec5d778a192edf39e	made-up fixture timestamp or time-format test
+tests/test_units.py	IP address	52c654e6892097a84582b4a4a87af3484585f8e71daa3fd2af853b9c14e29cf5	IS 17802 clause number in an example or test
+tests/test_units.py	clock time or time zone	3bf40798d95511517ed3f2d01062f1085305381184d1156099acca324b3bd71d	made-up fixture timestamp or time-format test
+tests/test_units.py	clock time or time zone	a5cd26799b817d0b7356b0ad95aee9dbc639215d5900975819f8e3d7aa714d3a	planted OTP timer of the demo site (IN-OTP-01 benchmark)
+tests/test_units.py	e-mail address	3d53015602f3b8d5cc2c64b3fd1f6187ca8a4c263d865c75dd4baa20de2a64e5	reserved .example address (made-up)
+tests/test_units.py	e-mail address	7fbcf6b2ade618723c29ed092fac521c1da491cbc9923c5691611d12621d134e	made-up URL credentials on the reserved example.org domain (a refusal test)
+tests/test_validation.py	IP address	c67a9fe1fdab2fbd1afbbec4592989e3f31cb2f0f476c3b440e758fec450775b	section number of the cited NIST/SEMATECH handbook
+tests/test_validation.py	clock time or time zone	92288d031ef5a316f90bfebfc90c90a7d994eeb3a4467db01132272fccf85cfe	made-up fixture timestamp or time-format test
