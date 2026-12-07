@@ -105,10 +105,10 @@
           <thead><tr><th scope="col">Page</th><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Status</th><th scope="col">Element before</th><th scope="col">Element after</th></tr></thead>
           <tbody>
           {% for i in s["items"]|sort(attribute="status") %}
-            <tr><td class="url page-col">{{ i.page }}</td><th scope="row">{{ i.rule_id }}</th><td>{{ outcome_one[i.outcome] }}</td>
+            <tr><td class="url page-col">{{ i.page|indic }}</td><th scope="row">{{ i.rule_id }}</th><td>{{ outcome_one[i.outcome] }}</td>
               <td><span class="badge {{ badge[i.status][0] }}">{{ badge[i.status][1] }}</span></td>
-              <td class="url">{% if i.selector %}<code>{{ i.selector }}</code>{% else %}<span class="muted">page / PDF</span>{% endif %}</td>
-              <td class="url">{% if i.selector_after %}<code>{{ i.selector_after }}</code>{% elif i.status == "fixed" %}–{% else %}<span class="muted">page / PDF</span>{% endif %}</td></tr>
+              <td class="url">{% if i.selector %}<code>{{ i.selector|indic }}</code>{% else %}<span class="muted">page / PDF</span>{% endif %}</td>
+              <td class="url">{% if i.selector_after %}<code>{{ i.selector_after|indic }}</code>{% elif i.status == "fixed" %}–{% else %}<span class="muted">page / PDF</span>{% endif %}</td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -124,7 +124,7 @@
           <thead><tr><th scope="col">Goal</th><th scope="col">Start page</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
           <tbody>
           {% for j in s.journeys %}
-            <tr><th scope="row">{{ j.goal|indic }}</th><td class="url">{{ j.page }}</td><td>{{ j.before }}</td><td>{{ j.after }}</td>
+            <tr><th scope="row">{{ j.goal|indic }}</th><td class="url">{{ j.page|indic }}</td><td>{{ j.before }}</td><td>{{ j.after }}</td>
               <td>{% if j.change == "fixed" %}<span class="badge ok">Barrier fixed</span>{% elif j.change == "new" %}<span class="badge critical">New barrier</span>{% else %}{{ j.change }}{% endif %}</td></tr>
           {% endfor %}
           </tbody>
@@ -144,7 +144,7 @@
           <caption>Status of each page in the two waves.</caption>
           <thead><tr><th scope="col">Site</th><th scope="col">Page</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
           <tbody>
-          {% for p in r.excluded_pages %}<tr><th scope="row">{{ p.site_id }}</th><td class="url">{{ p.page }}</td><td>{{ p.before }}</td><td>{{ p.after }}</td></tr>{% endfor %}
+          {% for p in r.excluded_pages %}<tr><th scope="row">{{ p.site_id }}</th><td class="url">{{ p.page|indic }}</td><td>{{ p.before }}</td><td>{{ p.after }}</td></tr>{% endfor %}
           </tbody>
         </table>
       </div>

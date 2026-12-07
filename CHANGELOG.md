@@ -67,6 +67,8 @@ named after the study stage they were frozen for; the tool version is in `pyproj
 - Documents, code comments and generated pages use a neutral voice; displayed text names the tool as AccessAudit-IN.
 
 ### Fixed
+- Change report and analysis page: a long unbroken string (e.g. a SHA-256 hash in the software note) wraps at
+  320 px; Indian-language text in the change report's selectors carries its `lang`, as in the audit report.
 - A site whose audit process ends without a result is recorded as an error and the run continues, in `batch` and in
   the baseline.
 - CI on the first push of a new branch (no earlier commit to compare with): the privacy scan covers every tracked
