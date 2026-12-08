@@ -1,7 +1,7 @@
 # Research log — verified sources (checked 4–5 Oct 2026)
 
-Rule: a fact goes into reports/slides/paper only if it is listed here with a source. Re-check anything
-older than a month before publication. Unverified items live in "Open items".
+Rule: a fact goes into the final report, slides or any public release only if it is listed here with a source.
+Re-check anything older than a month before any public release. Unverified items live in "Open items".
 
 ## Regulation and law (India)
 
@@ -64,8 +64,8 @@ older than a month before publication. Unverified items live in "Open items".
 - **R1 IS 17802 clause mapping.** The tool derives "9.<WCAG SC>" assuming IS 17802-1 follows EN 301 549 clause
   numbering. Obtain IS 17802-1:2021 (links on the CABE Foundation page / BIS) and verify. Then set
   `is17802_verified=True` per criterion in `accessaudit/wcag.py`.
-- **R2 Dataset recency.** Confirm that the self-collected audit corpus counts as a recent dataset for the intended
-  publication venue.
+- **R2 Dataset recency.** Confirm that the self-collected audit corpus counts as a recent dataset for the final report
+  and any public release.
 - **R3 Ethics approval** for the user study: check whether an ethics committee review is required before it starts.
 - **R4 Name.** "AccessAudit" is already used by an accessibility-audit service (digitalaccessaudit.com).
   Choose a distinctive name before publishing anything.
