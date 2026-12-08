@@ -1,9 +1,16 @@
-Copyright (c) 2026 Kabir Sinha. All rights reserved.
-No licence is granted to use, copy, modify or distribute this code.
+AccessAudit-IN
+Copyright 2026 Kabir Sinha
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Documentation, figures and result files (README.md, docs/, including docs/results/) are licensed
+under Creative Commons Attribution 4.0 International (CC BY 4.0).
 
 Third-party software included:
 
 axe-core 4.13.0 — Copyright (c) 2015-2026 Deque Systems, Inc.
-  File: accessaudit/vendor/axe.min.js (unmodified)
-  Licence: Mozilla Public License 2.0 — accessaudit/vendor/axe-core-LICENSE.txt
+  File: accessaudit/vendor/axe.min.js (vendored unmodified)
+  Licence: Mozilla Public License 2.0 — accessaudit/vendor/axe-core-LICENSE.txt (kept with the file)
   Source code form: https://github.com/dequelabs/axe-core/tree/v4.13.0
+
+Provided "AS IS", without warranties or conditions of any kind (see LICENSE, sections 7 and 8).
+AccessAudit-IN is not a certification of accessibility or of legal compliance.

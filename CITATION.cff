@@ -6,6 +6,7 @@ authors:
   - given-names: Kabir
     family-names: Sinha
 version: 0.1.0
+license: Apache-2.0
 date-released: "2026-11-19"
 abstract: >-
   AccessAudit-IN audits websites for barriers that affect people who use screen readers, keyboards or zoom. It

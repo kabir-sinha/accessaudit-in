@@ -51,7 +51,7 @@ SiteResult ──► store (SQLite evidence) ──► report (static accessible
 | Score = product of per-rule penalties | Monotonic, cannot be diluted by adding content, one sentence to explain | Lighthouse-style weighted pass ratio (needs per-rule weights for passes) |
 | Site score = median page score | Robust to one broken page | Mean |
 | Bot-protection detection & exclusion | Auditing a WAF page would silently corrupt the dataset | Evading protection (unethical, possibly illegal) |
-| SQLite + static HTML | Zero setup, offline, portable, easy to archive with the paper | Postgres / SPA dashboard |
+| SQLite + static HTML | Zero setup, offline, portable, easy to archive with the final report | Postgres / SPA dashboard |
 | Dashboard = server-rendered FastAPI + Jinja, filters as GET forms | Works with JS off, every view has a shareable URL, reuses the report's templates (`_components.html.j2`) | Single-page app (needs JS, duplicate UI code, more to audit) |
 | Baseline = plain axe-core with *identical loading* (option A) | Every difference is then due to the AccessAudit-IN checks; the shared axe rules must match exactly (tested) | Default axe loading as the main baseline (mixes better loading with more checks; kept only as `--plain-loading` robustness check) |
 | Wave matching in two passes, "element moved" counted separately | A redesign changes selectors; without pass 2 one persisting barrier would look like "1 fixed + 1 new" and inflate both | Matching by selector only (overstates fixes) or by rule only (hides real fixes on the same page) |

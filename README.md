@@ -147,4 +147,9 @@ To cite AccessAudit-IN, use the metadata in [`CITATION.cff`](CITATION.cff).
 Not accepting external contributions at this time. To report a security issue, see [`SECURITY.md`](SECURITY.md).
 
 ## Licence
-All rights reserved (see [`NOTICE`](NOTICE)). Third-party: axe-core © Deque Systems, MPL-2.0, vendored unmodified.
+- **Code:** [Apache License 2.0](LICENSE); copyright and attributions in [`NOTICE`](NOTICE) (© 2026 Kabir Sinha).
+  Provided "AS IS", without warranties or conditions of any kind (sections 7 and 8).
+- **Documentation, figures and result files** (this README, `docs/`, including `docs/results/`):
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Third-party:** axe-core © Deque Systems, MPL-2.0, vendored unmodified in `accessaudit/vendor/` with its
+  licence text.

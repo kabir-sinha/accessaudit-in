@@ -36,7 +36,8 @@ RESERVED_DOMAINS = {"example.com", "example.net", "example.org"}
 ALLOWED_DOMAINS = {"w3.org", "www.w3.org", "dequeuniversity.com", "www.deque.com", "playwright.dev", "pypi.org",
                    "github.com", "python.org", "docs.python.org", "www.rfc-editor.org",
                    "datatracker.ietf.org", "arxiv.org", "schemas.openxmlformats.org",
-                   "sebi.gov.in"}   # the regulator, for citing its circulars (approved by the owner)
+                   "sebi.gov.in",   # the regulator, for citing its circulars (approved by the owner)
+                   "apache.org", "www.apache.org", "creativecommons.org"}   # the licence texts (approved by the owner)
 TLDS = {"com", "in", "org", "net", "co", "gov", "nic", "bank", "info", "biz", "edu", "uk", "us", "me"}
 URL_ONLY_TLDS = {"app", "dev", "ai", "io"}      # also common in code (client.app), so only counted inside a URL
 LOCAL_IPS = {"127.0.0.1", "0.0.0.0"}

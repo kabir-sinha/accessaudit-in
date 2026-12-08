@@ -6,6 +6,7 @@ named after the study stage they were frozen for; the tool version is in `pyproj
 ## [Unreleased]
 
 ### Added
+- Licensed under Apache-2.0 (code) and CC BY 4.0 (documentation and results).
 - `accessaudit combine` copies named runs from several databases into a new analysis database (sources read-only
   and unchanged); `diff` refuses an ambiguous default and skips aborted runs; `analyse` needs `--baseline` when
   several baselines exist; each run's record and the analysis manifest name the request caps in force.
